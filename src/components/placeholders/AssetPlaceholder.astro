@@ -1,0 +1,207 @@
+---
+interface Props {
+  role: string;
+  width: number;
+  height: number;
+  aspectRatio: string;
+  intendedPath: string;
+  altRequired: boolean;
+  altText: string;
+  fit?: 'cover' | 'contain';
+  compact?: boolean;
+  class?: string;
+}
+
+const {
+  role,
+  width,
+  height,
+  aspectRatio,
+  intendedPath,
+  altRequired,
+  altText,
+  fit = 'cover',
+  compact = false,
+  class: className,
+} = Astro.props;
+
+const placeholderLabel = role.toLowerCase().includes('placeholder') ? role : `${role} placeholder`;
+const accessibleDescription = altRequired
+  ? `${placeholderLabel}. ${width} by ${height} pixels, ${aspectRatio}. Intended path ${intendedPath}. Alt text required: ${altText}`
+  : `${placeholderLabel}. ${width} by ${height} pixels, ${aspectRatio}. Intended path ${intendedPath}. Decorative asset with empty alt text.`;
+---
+
+<figure
+  class:list={['asset-placeholder', { 'asset-placeholder--compact': compact }, className]}
+  style={`--placeholder-ratio: ${width} / ${height}`}
+  data-fit={fit}
+  aria-label={accessibleDescription}
+>
+  <div class="asset-placeholder__signal" aria-hidden="true"></div>
+  <div class="asset-placeholder__content">
+    <strong>{role}</strong>
+    <dl>
+      <div>
+        <dt>Dimensions</dt>
+        <dd>{width} × {height}</dd>
+      </div>
+      <div>
+        <dt>Aspect ratio</dt>
+        <dd>{aspectRatio}</dd>
+      </div>
+      <div class="asset-placeholder__path">
+        <dt>Intended path</dt>
+        <dd>{intendedPath}</dd>
+      </div>
+      <div>
+        <dt>Alt requirement</dt>
+        <dd>{altRequired ? 'Alt text required' : 'Decorative, use empty alt text'}</dd>
+      </div>
+    </dl>
+  </div>
+</figure>
+
+<style>
+  .asset-placeholder {
+    position: relative;
+    display: grid;
+    aspect-ratio: var(--placeholder-ratio);
+    min-height: 0;
+    overflow: hidden;
+    border: 1px dotted var(--border-strong);
+    border-radius: var(--radius-default);
+    color: var(--text-secondary);
+    background-color: var(--surface-subtle);
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--border) 32%, transparent) 1px, transparent 1px),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--border) 32%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 32px 32px;
+  }
+
+  .asset-placeholder__signal {
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: var(--border-strong);
+  }
+
+  .asset-placeholder__signal::before,
+  .asset-placeholder__signal::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--accent);
+    background: var(--surface-subtle);
+  }
+
+  .asset-placeholder__signal::before {
+    left: 25%;
+  }
+
+  .asset-placeholder__signal::after {
+    right: 18%;
+  }
+
+  .asset-placeholder__content {
+    position: relative;
+    align-self: end;
+    padding: var(--space-3);
+    background: var(--surface);
+    border-top: 1px dotted var(--border-strong);
+  }
+
+  .asset-placeholder strong {
+    display: block;
+    max-width: 32ch;
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    text-transform: uppercase;
+  }
+
+  .asset-placeholder dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .asset-placeholder dl > div {
+    min-width: 0;
+  }
+
+  .asset-placeholder dt,
+  .asset-placeholder dd {
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+  }
+
+  .asset-placeholder dt {
+    color: var(--text-muted);
+  }
+
+  .asset-placeholder dd {
+    margin: var(--space-0-5) 0 0;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .asset-placeholder__path {
+    grid-column: 1 / -1;
+  }
+
+  .asset-placeholder--compact .asset-placeholder__content {
+    padding: var(--space-2);
+  }
+
+  .asset-placeholder--compact strong {
+    font-size: var(--text-meta);
+  }
+
+  .asset-placeholder--compact dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: var(--space-1);
+  }
+
+  .asset-placeholder--compact dl > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 599px) {
+    .asset-placeholder__content {
+      padding: var(--space-2);
+    }
+
+    .asset-placeholder dl {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+      margin-top: var(--space-1);
+    }
+
+    .asset-placeholder dl > div {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+
+    .asset-placeholder dd {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 390px) {
+    .asset-placeholder__content {
+      padding: var(--space-1);
+    }
+  }
+</style>

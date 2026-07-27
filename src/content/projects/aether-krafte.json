@@ -1,0 +1,141 @@
+{
+  "slug": "aether-krafte",
+  "title": "AetherKrafte",
+  "summary": "AetherKrafte is an experimental aerial action game built around varied aircraft, enemies, weapons, abilities, and configurable moving parts.",
+  "role": "Lead Developer and Game Designer",
+  "status": "In development",
+  "featured": true,
+  "featuredOrder": 2,
+  "placeholder": false,
+  "technologies": [
+    "Gameplay systems",
+    "Aircraft construction systems",
+    "Modular motion tooling",
+    "Shaders and visual effects",
+    "Asset integration"
+  ],
+  "technicalHighlight": "Tooling and runtime systems animate modular aircraft parts across organic, historical, and futuristic aircraft families.",
+  "featureImage": {
+    "role": "AetherKrafte feature image",
+    "width": 1600,
+    "height": 1000,
+    "aspectRatio": "16:10",
+    "path": "/src/assets/project-media/aether-krafte/feature.png",
+    "altRequired": true,
+    "altText": "AetherKrafte aircraft lined up on a runway, viewed from behind the lead propeller aircraft at dusk.",
+    "fit": "contain"
+  },
+  "media": [
+    {
+      "role": "AetherKrafte case-study image",
+      "width": 2400,
+      "height": 1200,
+      "aspectRatio": "2:1",
+      "path": "/src/assets/project-media/aether-krafte/case-study.png",
+      "altRequired": true,
+      "altText": "AetherKrafte battle prototype showing a player aircraft confronting Trishula inside a hexagonal arena.",
+      "fit": "contain",
+      "caption": "A playable battle prototype combining aircraft movement, weapons, abilities, and enemy encounters."
+    },
+    {
+      "role": "AetherKrafte technical screenshot",
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": "16:9",
+      "path": "/src/assets/project-media/aether-krafte/technical.png",
+      "altRequired": true,
+      "altText": "AetherKrafte hangar showing a modular aircraft, ability controls, performance values, and selectable aircraft families.",
+      "fit": "contain",
+      "caption": "The hangar exposes configurable aircraft, abilities, and performance values through the modular aircraft workflow."
+    }
+  ],
+  "links": [
+    {
+      "label": "View AetherKrafte builds",
+      "href": "https://ayopixels.com/games/aetherkrafte",
+      "external": true,
+      "placeholder": false
+    }
+  ],
+  "caseStudyBody": [
+    {
+      "key": "introduction",
+      "heading": "Project introduction",
+      "paragraphs": [
+        "AetherKrafte is an experimental aerial action game built around varied aircraft, enemies, weapons, abilities, and modular moving parts.",
+        "The project has evolved through several prototypes, beginning with a paper-plane concept, moving through an aerial battle-royale structure, and later adopting a more arcade-focused direction. Its wider structure is currently being reconsidered."
+      ]
+    },
+    {
+      "key": "ownership",
+      "heading": "Role and ownership",
+      "paragraphs": [
+        "I contribute to AetherKrafte's design direction and own its primary gameplay implementation and technical tooling. My work includes enemy designs, weapons, abilities, thrusters, aircraft construction systems, modular part motion, shaders, visual effects, trails, vapour effects, and asset integration. I coordinate with artists on the visual assets while building the runtime and editor systems that make those assets functional."
+      ]
+    },
+    {
+      "key": "problem",
+      "heading": "Problem",
+      "paragraphs": [
+        "AetherKrafte needed to support aircraft with radically different visual and mechanical identities, ranging from articulated organic wings to conventional control surfaces and futuristic emissive components. These parts needed to move coherently, remain configurable during iteration, and survive repeated changes to the game's overall structure."
+      ]
+    },
+    {
+      "key": "constraints",
+      "heading": "Constraints",
+      "paragraphs": [
+        "The aircraft tooling must preserve durable systems while the wider game structure remains under active reconsideration. AetherKrafte currently has no multiplayer or backend-service scope."
+      ],
+      "items": [
+        "Paper-plane, aerial battle-royale, and arcade-focused iterations",
+        "Substantially different part arrangements across aircraft families",
+        "Distinct movement for organic wings and conventional control surfaces",
+        "Separate configuration for ailerons, elevators, rudders, cores, and thrusters",
+        "Shader, rune, trail, thruster, and vapour integration",
+        "Editor support without bespoke programmer integration for every aircraft",
+        "Separation of durable aircraft systems from temporary prototype rules"
+      ]
+    },
+    {
+      "key": "approach",
+      "heading": "Approach",
+      "paragraphs": [
+        "I separated reusable aircraft construction and part-motion capabilities from rules tied to a particular prototype. Configurable moving parts provide distinct behaviour for wings, conventional control surfaces, cores, thrusters, and visual effects while supporting continued iteration.",
+        "The project uses playable prototypes to validate design directions without treating temporary mode rules as final architecture."
+      ]
+    },
+    {
+      "key": "implementation",
+      "heading": "Implementation and system details",
+      "paragraphs": [
+        "I built tooling and runtime systems for modular aircraft-part motion, supporting articulated wings, conventional control surfaces, propulsion components, magical coatings, trails, and vapour effects across organic, historical, and futuristic aircraft families."
+      ],
+      "items": [
+        "Organic dragonfly-inspired wings",
+        "Historical WWII-aircraft-inspired wings",
+        "Futuristic transparent and emissive wings",
+        "Modern-jet-inspired cores",
+        "Ailerons, elevators, and rudders",
+        "Thrusters and magical rune coatings",
+        "Trails and vapour-wave effects",
+        "Enemy, weapon, and ability systems",
+        "Runtime and editor tooling"
+      ]
+    },
+    {
+      "key": "outcomes",
+      "heading": "Outcomes",
+      "paragraphs": [
+        "The project advanced through multiple playable design iterations while preserving reusable technical systems as the wider structure changed.",
+        "Reusable aircraft construction and part-motion tooling now supports organic, historical, and futuristic aircraft families, with weapons, abilities, thrusters, shaders, trails, and vapour effects integrated into the same workflow."
+      ]
+    },
+    {
+      "key": "reflection",
+      "heading": "Reflection",
+      "paragraphs": [
+        "The project's design changes demonstrated the value of separating reusable aircraft and part systems from rules tied to a specific game mode. The modular motion tooling remained useful as the project moved from paper planes to battle-royale and arcade concepts. The next iteration should formalise which systems are stable platform capabilities and which should remain prototype-specific until the wider structure is settled."
+      ]
+    }
+  ]
+}

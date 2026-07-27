@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import { projectMedia } from '../../data/project-media';
+import AssetPlaceholder from '../placeholders/AssetPlaceholder.astro';
+
+interface Props {
+  role: string;
+  width: number;
+  height: number;
+  aspectRatio: string;
+  path: string;
+  altRequired: boolean;
+  altText: string;
+  fit?: 'cover' | 'contain';
+  caption?: string;
+  compact?: boolean;
+  sizes?: string;
+}
+
+const {
+  role,
+  width,
+  height,
+  aspectRatio,
+  path,
+  altRequired,
+  altText,
+  fit = 'contain',
+  caption,
+  compact = false,
+  sizes = '(max-width: 899px) calc(100vw - 40px), 60vw',
+} = Astro.props;
+
+const source = projectMedia[path];
+const responsiveWidths = [480, 768, 1200, 1600, 1920].filter(
+  (candidate) => candidate <= (source?.width ?? width),
+);
+---
+
+{
+  source ? (
+    <figure
+      class:list={['project-media', { 'project-media--compact': compact }]}
+      style={`--project-media-ratio: ${width} / ${height}`}
+    >
+      <Image
+        src={source}
+        alt={altRequired ? altText : ''}
+        widths={responsiveWidths}
+        sizes={sizes}
+        format="webp"
+        loading="lazy"
+        decoding="async"
+        class="project-media__image"
+        style={`object-fit: ${fit}`}
+      />
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  ) : (
+    <AssetPlaceholder
+      role={role}
+      width={width}
+      height={height}
+      aspectRatio={aspectRatio}
+      intendedPath={path}
+      altRequired={altRequired}
+      altText={altText}
+      fit={fit}
+      compact={compact}
+    />
+  )
+}
+
+<style>
+  .project-media {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .project-media :global(.project-media__image) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: var(--project-media-ratio);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-subtle);
+  }
+
+  .project-media figcaption {
+    color: var(--text-muted);
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+  }
+</style>

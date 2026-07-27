@@ -1,0 +1,21 @@
+/.agents/
+/docs/
+/skills-lock.json
+/.idea/
+
+# Astro and npm
+/node_modules/
+/.astro/
+/dist/
+
+# Test output
+/playwright-report/
+/test-results/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# System files
+.DS_Store

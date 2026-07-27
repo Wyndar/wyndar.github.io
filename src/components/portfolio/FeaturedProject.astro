@@ -1,0 +1,213 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectMedia from './ProjectMedia.astro';
+
+type Project = CollectionEntry<'projects'>['data'];
+
+interface Props {
+  project: Project;
+  variant: 'lead' | 'alternate' | 'wide';
+}
+
+const { project, variant } = Astro.props;
+const feature = project.featureImage;
+---
+
+<article
+  class:list={['featured-project', `featured-project--${variant}`]}
+  id={project.placeholder ? 'future-project' : undefined}
+>
+  <div class="featured-project__media">
+    <ProjectMedia
+      role={feature.role}
+      width={feature.width}
+      height={feature.height}
+      aspectRatio={feature.aspectRatio}
+      path={feature.path}
+      altRequired={feature.altRequired}
+      altText={feature.altText}
+      fit={feature.fit}
+      compact={variant !== 'wide'}
+      sizes={variant === 'wide'
+        ? '(max-width: 899px) calc(100vw - 40px), min(1100px, calc(100vw - 96px))'
+        : '(max-width: 899px) calc(100vw - 40px), min(700px, 58vw)'}
+    />
+  </div>
+
+  <div class="featured-project__body">
+    <div class="featured-project__title">
+      <p class="meta">{project.status}</p>
+      <h3>{project.title}</h3>
+    </div>
+    <p class="featured-project__summary">{project.summary}</p>
+
+    <dl class="featured-project__facts">
+      <div>
+        <dt>Personal role</dt>
+        <dd>{project.role}</dd>
+      </div>
+      <div>
+        <dt>Technical highlight</dt>
+        <dd>{project.technicalHighlight}</dd>
+      </div>
+    </dl>
+
+    <ul class="tag-list" role="list" aria-label={`${project.title} technical areas`}>
+      {project.technologies.slice(0, 5).map((technology) => <li class="tag">{technology}</li>)}
+    </ul>
+
+    <a class="featured-project__link text-link" href={`/projects/${project.slug}/`}>
+      View {project.title} case study
+    </a>
+  </div>
+</article>
+
+<style>
+  .featured-project {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-3);
+    align-items: center;
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--border);
+  }
+
+  .featured-project__media {
+    grid-column: span 7;
+  }
+
+  .featured-project__body {
+    grid-column: 9 / -1;
+    display: grid;
+    gap: var(--space-3);
+    align-content: center;
+  }
+
+  .featured-project--alternate .featured-project__media {
+    grid-column: 6 / -1;
+    grid-row: 1;
+  }
+
+  .featured-project--alternate .featured-project__body {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+  }
+
+  .featured-project--wide {
+    gap: var(--space-4);
+  }
+
+  .featured-project--wide .featured-project__media {
+    grid-column: 1 / -1;
+  }
+
+  .featured-project--wide .featured-project__body {
+    grid-column: 2 / -2;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  .featured-project--wide .featured-project__title,
+  .featured-project--wide .featured-project__summary {
+    grid-column: span 5;
+  }
+
+  .featured-project--wide .featured-project__facts {
+    grid-column: span 6;
+  }
+
+  .featured-project--wide .tag-list {
+    grid-column: 7 / -1;
+  }
+
+  .featured-project--wide .featured-project__link {
+    grid-column: 7 / -1;
+  }
+
+  .featured-project__title {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .featured-project__title .meta {
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--accent);
+  }
+
+  .featured-project__summary {
+    color: var(--text-secondary);
+  }
+
+  .featured-project__facts {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border);
+  }
+
+  .featured-project__facts div {
+    display: grid;
+    gap: var(--space-0-5);
+  }
+
+  .featured-project__facts dt {
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--text-muted);
+  }
+
+  .featured-project__facts dd {
+    margin: 0;
+    color: var(--text-body);
+  }
+
+  .featured-project__link {
+    width: fit-content;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (max-width: 899px) {
+    .featured-project,
+    .featured-project--wide .featured-project__body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+
+    .featured-project__media,
+    .featured-project__body,
+    .featured-project--alternate .featured-project__media,
+    .featured-project--alternate .featured-project__body,
+    .featured-project--wide .featured-project__media,
+    .featured-project--wide .featured-project__body,
+    .featured-project--wide .featured-project__title,
+    .featured-project--wide .featured-project__summary,
+    .featured-project--wide .featured-project__facts,
+    .featured-project--wide .tag-list,
+    .featured-project--wide .featured-project__link {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .featured-project__media {
+      order: 1;
+    }
+
+    .featured-project__body {
+      order: 2;
+      max-width: var(--reading-width);
+    }
+  }
+
+  @media (max-width: 599px) {
+    .featured-project {
+      padding-block: var(--space-6);
+    }
+  }
+</style>

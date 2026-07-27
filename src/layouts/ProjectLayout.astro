@@ -1,0 +1,118 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import CaseStudySection from '../components/portfolio/CaseStudySection.astro';
+import ProjectLinks from '../components/portfolio/ProjectLinks.astro';
+import ProjectMedia from '../components/portfolio/ProjectMedia.astro';
+import ProjectMetadata from '../components/portfolio/ProjectMetadata.astro';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  nextProject: {
+    slug: string;
+    title: string;
+  };
+}
+
+const { project, nextProject } = Astro.props;
+const { data } = project;
+
+const caseStudyOrder = [
+  'introduction',
+  'ownership',
+  'problem',
+  'constraints',
+  'approach',
+  'implementation',
+  'outcomes',
+  'reflection',
+] as const;
+
+const orderedSections = caseStudyOrder.map((key) => {
+  const section = data.caseStudyBody.find((candidate) => candidate.key === key);
+
+  if (!section) {
+    throw new Error(`Project ${data.slug} is missing the ${key} case-study section.`);
+  }
+
+  return section;
+});
+---
+
+<BaseLayout title={`${data.title} | Project case study`} description={data.summary}>
+  <article
+    class:list={[
+      'case-study',
+      { 'case-study--placeholder': data.placeholder },
+    ]}
+  >
+    <header class="case-study__masthead">
+      <div class="case-study__masthead-inner">
+        <p class="case-study__label">
+          {data.placeholder ? 'Future project placeholder' : 'Project case study'}
+        </p>
+        <h1 class="case-study__title">{data.title}</h1>
+        <p class="case-study__summary">{data.summary}</p>
+      </div>
+    </header>
+
+    <div class="case-study__content">
+      {
+        orderedSections.map((section) => (
+          <CaseStudySection section={section}>
+            {section.key === 'introduction' && (
+              <div class="case-study__introduction-support">
+                <div class="case-study__feature-media">
+                  <ProjectMedia
+                    role={data.media[0].role}
+                    width={data.media[0].width}
+                    height={data.media[0].height}
+                    aspectRatio={data.media[0].aspectRatio}
+                    path={data.media[0].path}
+                    altRequired={data.media[0].altRequired}
+                    altText={data.media[0].altText}
+                    fit={data.media[0].fit}
+                    caption={data.media[0].caption}
+                    sizes="(max-width: 899px) calc(100vw - 40px), min(720px, 62vw)"
+                  />
+                </div>
+                <div class="case-study__introduction-metadata">
+                  <ProjectMetadata project={data} />
+                  <ProjectLinks links={data.links} />
+                </div>
+              </div>
+            )}
+
+            {section.key === 'implementation' && (
+              <div class="case-study__technical-media">
+                <ProjectMedia
+                  role={data.media[1].role}
+                  width={data.media[1].width}
+                  height={data.media[1].height}
+                  aspectRatio={data.media[1].aspectRatio}
+                  path={data.media[1].path}
+                  altRequired={data.media[1].altRequired}
+                  altText={data.media[1].altText}
+                  fit={data.media[1].fit}
+                  caption={data.media[1].caption}
+                  sizes="(max-width: 767px) calc(100vw - 40px), min(820px, 70vw)"
+                />
+              </div>
+            )}
+          </CaseStudySection>
+        ))
+      }
+    </div>
+
+    <section class="case-study__related" aria-labelledby="related-project-title">
+      <div>
+        <p class="case-study__related-label">Next project</p>
+        <h2 id="related-project-title">{nextProject.title}</h2>
+      </div>
+      <nav aria-label="Related project navigation">
+        <a href={`/projects/${nextProject.slug}/`}>Read the {nextProject.title} case study</a>
+        <a href="/projects/">View all project case studies</a>
+      </nav>
+    </section>
+  </article>
+</BaseLayout>

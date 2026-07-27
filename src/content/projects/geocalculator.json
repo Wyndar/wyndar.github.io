@@ -1,0 +1,144 @@
+{
+  "slug": "geocalculator",
+  "title": "GeoCalculator",
+  "summary": "GeoCalculator is a Unity and C# scientific application developed to automate petrophysical calculations derived from spontaneous-potential log data.",
+  "role": "Developer and Co-author",
+  "status": "Published academic project",
+  "date": "Initial development: September 2024",
+  "featured": true,
+  "featuredOrder": 3,
+  "placeholder": false,
+  "technologies": [
+    "Unity",
+    "C#",
+    "Scientific application development",
+    "CSV, TSV, XLSX, and JSON",
+    "Petrophysical algorithms"
+  ],
+  "technicalHighlight": "Converted chart-based petrophysical workflows into repeatable algorithms with manual and structured-file input.",
+  "featureImage": {
+    "role": "GeoCalculator feature image",
+    "width": 1600,
+    "height": 1000,
+    "aspectRatio": "16:10",
+    "path": "/src/assets/project-media/geocalculator/feature.png",
+    "altRequired": true,
+    "altText": "GeoCalculator information screen describing its spontaneous-potential log calculations and associated research project.",
+    "fit": "contain"
+  },
+  "media": [
+    {
+      "role": "GeoCalculator case-study image",
+      "width": 2400,
+      "height": 1200,
+      "aspectRatio": "2:1",
+      "path": "/src/assets/project-media/geocalculator/case-study.png",
+      "altRequired": true,
+      "altText": "GeoCalculator results table showing imported reservoir values and calculated formation temperature, water resistivity, and shale volume.",
+      "fit": "contain",
+      "caption": "Imported reservoir data and calculated outputs presented in the application results table."
+    },
+    {
+      "role": "GeoCalculator technical screenshot",
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": "16:9",
+      "path": "/src/assets/project-media/geocalculator/technical.png",
+      "altRequired": true,
+      "altText": "GeoCalculator help screen explaining single input, bulk input, supported file formats, saving, and keyboard shortcuts.",
+      "fit": "contain",
+      "caption": "The help view documents manual entry and bulk CSV, TSV, JSON, and XLSX workflows."
+    }
+  ],
+  "links": [
+    {
+      "label": "View the GeoCalculator repository",
+      "href": "https://github.com/Wyndar/GeoCalculator",
+      "external": true,
+      "placeholder": false
+    },
+    {
+      "label": "Read the published paper",
+      "href": "https://doi.org/10.31364/SCIRJ/v13.i04.2025.P04251017",
+      "external": true,
+      "placeholder": false
+    }
+  ],
+  "caseStudyBody": [
+    {
+      "key": "introduction",
+      "heading": "Project introduction",
+      "paragraphs": [
+        "GeoCalculator is a Unity and C# scientific application developed to automate petrophysical calculations derived from spontaneous-potential log data.",
+        "Developed as a final-year Applied Geophysics research project, it converted chart-based and manual petrophysical workflows into repeatable mathematical algorithms and software-assisted data processing."
+      ]
+    },
+    {
+      "key": "ownership",
+      "heading": "Role and ownership",
+      "paragraphs": [
+        "I designed and implemented the GeoCalculator application in Unity and C#, translating the required petrophysical calculations into repeatable software workflows. I implemented manual and file-based input, calculation processing, and result presentation, and co-authored the associated research publication."
+      ]
+    },
+    {
+      "key": "problem",
+      "heading": "Problem",
+      "paragraphs": [
+        "Petrophysical calculations derived from spontaneous-potential logs often rely on repeated manual formulas, chart interpretation, and data transcription. That process is slow, difficult to reproduce consistently, and vulnerable to calculation and transcription errors across multiple reservoir intervals."
+      ]
+    },
+    {
+      "key": "constraints",
+      "heading": "Constraints",
+      "paragraphs": [
+        "The application needed to reproduce accepted petrophysical equations and chart-derived workflows while limiting accuracy claims to a tested dataset of nine reservoirs across two wells."
+      ],
+      "items": [
+        "Validation against existing reservoir calculations",
+        "Manual input and structured datasets",
+        "CSV, TSV, XLSX, and JSON file support",
+        "Unity and C# rather than a conventional scientific desktop or web stack",
+        "Investigation of differences instead of treating every deviation as an application failure"
+      ]
+    },
+    {
+      "key": "approach",
+      "heading": "Approach",
+      "paragraphs": [
+        "I translated the required equations and chart-assisted procedures into repeatable algorithms, then separated direct data entry and structured-file ingestion from calculation processing and result presentation.",
+        "Results were compared with calculations for nine reservoirs across two wells, and deviations were investigated against the source material."
+      ]
+    },
+    {
+      "key": "implementation",
+      "heading": "Implementation and system details",
+      "paragraphs": [
+        "The Unity and C# application supports manual entry and CSV, TSV, XLSX, and JSON datasets. Its calculation workflow covers formation temperature, formation-water resistivity, shale volume, and hydrocarbon saturation."
+      ],
+      "items": [
+        "Manual data entry",
+        "Structured-file import",
+        "CSV, TSV, XLSX, and JSON parsing",
+        "Calculation processing",
+        "Result presentation",
+        "Reservoir-data validation",
+        "Deviation investigation"
+      ]
+    },
+    {
+      "key": "outcomes",
+      "heading": "Outcomes",
+      "paragraphs": [
+        "The working scientific application was validated across nine reservoirs in two wells. The maximum recorded deviation was 7.2464% within that tested comparison, and the review identified suspected errors in some source results.",
+        "The associated research was published in Scientific Research Journal, volume 13, issue 4, pages 1-18: Olisa, B. A., and Folaranmi, A. B. (2025). \"GeoCalculator, an Application Software for the Determination of Volume of Shale and Formation Water Resistivity from SP Logs.\""
+      ]
+    },
+    {
+      "key": "reflection",
+      "heading": "Reflection",
+      "paragraphs": [
+        "GeoCalculator showed that domain calculations could be converted from manual and chart-assisted workflows into repeatable software, while validation exposed suspected errors in some source results. Expanding the application from manual and CSV input to TSV, XLSX, and JSON reinforced the value of separating data ingestion from the calculation workflow. A future version should strengthen that separation and add automated tests for each calculation and supported import format."
+      ]
+    }
+  ]
+}

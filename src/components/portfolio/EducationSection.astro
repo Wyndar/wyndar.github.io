@@ -1,0 +1,122 @@
+---
+import { education } from '../../data/education';
+---
+
+<section class="section section--compact education" aria-labelledby="education-title">
+  <div class="education__grid container">
+    <div class="education__heading">
+      <h2 id="education-title">Education and research</h2>
+      <p>
+        Scientific training supports the software profile through analytical and computational
+        practice.
+      </p>
+    </div>
+
+    <dl class="education__facts">
+      <div>
+        <dt>Degree</dt>
+        <dd>
+          {education.degree}. {education.classification}, CGPA {education.cgpa}.
+        </dd>
+      </div>
+      <div>
+        <dt>Institution and date</dt>
+        <dd>{education.institution}. {education.dates}.</dd>
+      </div>
+      <div>
+        <dt>Publication</dt>
+        <dd>
+          {education.publication.citation}
+          {' '}
+          <a class="inline-link" href={education.publication.href}>
+            DOI {education.publication.doi}
+            <span class="sr-only"> (opens the publication record)</span>
+          </a>
+        </dd>
+      </div>
+      <div>
+        <dt>Computational work</dt>
+        <dd>
+          <a
+            class="inline-link"
+            href={education.computationalWork.repository}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {education.computationalWork.title}
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          . {education.computationalWork.summary} {education.computationalWork.validation}
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .education__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-3);
+  }
+
+  .education__heading {
+    grid-column: span 4;
+    min-width: 0;
+  }
+
+  .education__heading h2 {
+    font-size: clamp(2rem, 3vw, 2.75rem);
+  }
+
+  .education__heading p {
+    margin-top: var(--space-2);
+    color: var(--text-secondary);
+  }
+
+  .education__facts {
+    grid-column: 6 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+    border-top: 1px solid var(--border-strong);
+    border-left: 1px solid var(--border);
+  }
+
+  .education__facts div {
+    min-height: 160px;
+    min-width: 0;
+    padding: var(--space-3);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .education__facts dt {
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-meta);
+    color: var(--text-muted);
+  }
+
+  .education__facts dd {
+    min-width: 0;
+    margin: var(--space-2) 0 0;
+    color: var(--text-body);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 767px) {
+    .education__grid,
+    .education__facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .education__heading,
+    .education__facts {
+      grid-column: 1;
+    }
+
+    .education__facts div {
+      min-height: auto;
+    }
+  }
+</style>

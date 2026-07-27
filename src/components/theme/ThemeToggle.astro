@@ -1,0 +1,115 @@
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  aria-label="Theme: Dark. Switch to light theme"
+  aria-pressed="false"
+>
+  <span data-theme-label aria-hidden="true">D</span>
+</button>
+
+<script>
+  const storageKey = 'portfolio-theme';
+  const root = document.documentElement;
+  const toggles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
+  const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
+
+  const readStoredTheme = (): 'dark' | 'light' | null => {
+    try {
+      const stored = window.localStorage.getItem(storageKey);
+      return stored === 'dark' || stored === 'light' ? stored : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const updateControls = () => {
+    const activeTheme = root.dataset.theme === 'light' ? 'light' : 'dark';
+    const nextTheme = activeTheme === 'dark' ? 'light' : 'dark';
+
+    toggles.forEach((toggle) => {
+      const label = toggle.querySelector<HTMLElement>('[data-theme-label]');
+      toggle.setAttribute(
+        'aria-label',
+        `Theme: ${activeTheme === 'light' ? 'Light' : 'Dark'}. Switch to ${nextTheme} theme`,
+      );
+      toggle.setAttribute('aria-pressed', String(activeTheme === 'light'));
+      if (label) label.textContent = activeTheme === 'light' ? 'L' : 'D';
+    });
+  };
+
+  toggles.forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+      const nextTheme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      root.dataset.theme = nextTheme;
+
+      try {
+        window.localStorage.setItem(storageKey, nextTheme);
+      } catch {
+        // Theme still changes for this page when storage is unavailable.
+      }
+
+      updateControls();
+    });
+  });
+
+  systemTheme.addEventListener('change', (event) => {
+    if (readStoredTheme()) return;
+    root.dataset.theme = event.matches ? 'light' : 'dark';
+    updateControls();
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== storageKey) return;
+    const stored = readStoredTheme();
+    root.dataset.theme = stored ?? (systemTheme.matches ? 'light' : 'dark');
+    updateControls();
+  });
+
+  updateControls();
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-default);
+    color: var(--text-secondary);
+    background: transparent;
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-meta);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      transform var(--motion-fast) ease;
+  }
+
+  .theme-toggle:hover {
+    color: var(--accent-hover);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .theme-toggle:active {
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle:hover,
+    .theme-toggle:active {
+      transform: none;
+    }
+  }
+</style>

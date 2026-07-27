@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectPreview from '../../components/portfolio/ProjectPreview.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects'))
+  .filter(({ data }) => data.featured)
+  .sort(
+    (a, b) =>
+      (a.data.featuredOrder ?? Number.MAX_SAFE_INTEGER) -
+      (b.data.featuredOrder ?? Number.MAX_SAFE_INTEGER),
+  );
+const compositions = ['media-leading', 'detail-leading', 'wide'] as const;
+---
+
+<BaseLayout
+  title="Projects"
+  description="Selected game-development and scientific-software case studies documenting personal ownership, implementation choices, and verified evidence."
+>
+  <header class="page-introduction page-introduction--projects">
+    <p class="page-introduction__label">Selected work</p>
+    <h1 class="page-introduction__title">Project case studies</h1>
+    <p class="page-introduction__summary">
+      Structured accounts of gameplay systems, online architecture, development
+      tooling, and scientific software, with claims limited to verified public evidence.
+    </p>
+  </header>
+
+  <section class="project-index" aria-label="Project case-study index">
+    <ol class="project-index__list">
+      {
+        projects.map((project, index) => (
+          <li class="project-index__item">
+            <ProjectPreview
+              project={project}
+              composition={compositions[index % compositions.length]}
+            />
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>

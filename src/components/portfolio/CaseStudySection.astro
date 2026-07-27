@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type ProjectData = CollectionEntry<'projects'>['data'];
+type CaseStudySectionData = ProjectData['caseStudyBody'][number];
+
+interface Props {
+  section: CaseStudySectionData;
+  class?: string;
+}
+
+const { section, class: className } = Astro.props;
+const headingId = `case-study-${section.key}`;
+---
+
+<section
+  id={section.key}
+  class:list={[
+    'case-study-section',
+    `case-study-section--${section.key}`,
+    className,
+  ]}
+  aria-labelledby={headingId}
+>
+  <div class="case-study-section__header">
+    <h2 id={headingId} class="case-study-section__title">{section.heading}</h2>
+  </div>
+
+  <div class="case-study-section__body">
+    <div class="case-study-section__prose">
+      {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+
+    {
+      section.items && (
+        <ul class="case-study-section__items">
+          {section.items.map((item) => <li>{item}</li>)}
+        </ul>
+      )
+    }
+
+    <slot />
+  </div>
+</section>

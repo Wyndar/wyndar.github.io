@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { socialLinks } from '../data/social-links';
+
+const contactMethods = [
+  ...socialLinks.map((link) => ({
+    ...link,
+    description:
+      link.label === 'Email'
+        ? 'Primary contact for software and game-development opportunities.'
+        : link.label === 'LinkedIn'
+          ? 'Professional profile and direct contact.'
+          : 'Public repositories and development work.',
+    linkLabel:
+      link.label === 'Email'
+        ? `Email ${site.email}`
+        : `Open ${link.label} profile`,
+  })),
+  {
+    label: 'Phone',
+    href: site.phoneHref,
+    external: false,
+    placeholder: false,
+    description: 'Secondary direct contact.',
+    linkLabel: `Call ${site.phone}`,
+  },
+] as const;
+---
+
+<BaseLayout
+  title="Contact"
+  description="Direct email, LinkedIn, GitHub, and résumé links for software and game-development opportunities."
+>
+  <article class="container page-shell page-shell--contact">
+    <header class="page-header page-intro flow">
+      <p class="eyebrow page-intro__label">Direct contact</p>
+      <h1 class="page-title">Contact</h1>
+      <p class="lede page-intro__lede">
+        Based in {site.location}. Email and LinkedIn are the primary ways to discuss software,
+        game-development, and technical collaboration opportunities.
+      </p>
+    </header>
+
+    <section class="section contact-section flow" aria-labelledby="contact-methods">
+      <h2 id="contact-methods">Contact methods</h2>
+      <ul class="contact-methods contact-list">
+        {
+          contactMethods.map((method) => (
+            <li class="contact-list__item">
+              <a
+                href={method.href}
+                target={method.external ? '_blank' : undefined}
+                rel={method.external ? 'noreferrer' : undefined}
+              >
+                <h3>{method.label}</h3>
+                <p>{method.description}</p>
+                <span class="text-link">
+                  {method.linkLabel}
+                  {method.external && <span class="sr-only"> (opens in a new tab)</span>}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+        <li class="contact-list__item">
+          <a href="/resume/">
+            <h3>Résumé</h3>
+            <p>
+              Accessible HTML résumé with Software Developer and Applied Geophysics CV downloads.
+            </p>
+            <span class="text-link">View HTML résumé</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </article>
+</BaseLayout>

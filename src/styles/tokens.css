@@ -1,0 +1,112 @@
+:root,
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --cyan-50: #e8fafd;
+  --cyan-100: #c2f1f7;
+  --cyan-200: #8be2ed;
+  --cyan-300: #56d0df;
+  --cyan-400: #25b8cb;
+  --cyan-500: #1598ac;
+  --cyan-600: #10788a;
+  --cyan-700: #0e5d6b;
+  --cyan-800: #0c444f;
+  --cyan-900: #082e36;
+
+  --background: #151719;
+  --surface: #1c1f22;
+  --surface-raised: #23272b;
+  --surface-subtle: #191c1f;
+  --border: #343a40;
+  --border-strong: #505960;
+  --text-primary: #f2f5f6;
+  --text-body: #d8dee1;
+  --text-secondary: #a9b2b7;
+  --text-muted: #89949a;
+  --accent: #25b8cb;
+  --accent-hover: #56d0df;
+  --accent-subtle: #0e3b43;
+  --accent-contrast: #071316;
+
+  --success: #3a7a65;
+  --warning: #c58b2e;
+  --error: #d54a5d;
+  --info: #477fa8;
+
+  --space-0-5: 4px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --space-12: 96px;
+  --space-16: 128px;
+
+  --content-width: 1200px;
+  --media-width: 1360px;
+  --reading-width: 68ch;
+  --hero-copy-width: 42ch;
+  --header-height: 72px;
+  --page-padding: 20px;
+
+  --radius-default: 0;
+  --radius-soft: 2px;
+  --radius-full: 9999px;
+
+  --text-hero: clamp(3rem, 7vw, 6.5rem);
+  --text-page-title: clamp(2.5rem, 5vw, 4.5rem);
+  --text-h2: clamp(2rem, 4vw, 3.5rem);
+  --text-h3: clamp(1.35rem, 2vw, 1.75rem);
+  --text-body-lg: 1.125rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-meta: 0.75rem;
+
+  --leading-display: 1.02;
+  --leading-heading: 1.15;
+  --leading-body: 1.7;
+  --leading-small: 1.55;
+  --leading-meta: 1.4;
+
+  --motion-immediate: 100ms;
+  --motion-fast: 160ms;
+  --motion-standard: 240ms;
+  --motion-reveal: 450ms;
+  --motion-maximum: 600ms;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+
+  --background: #f3f5f6;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-subtle: #e9eef0;
+  --border: #d2dadd;
+  --border-strong: #9eabb0;
+  --text-primary: #131719;
+  --text-body: #30373a;
+  --text-secondary: #566166;
+  --text-muted: var(--text-secondary);
+  --accent: #10788a;
+  --accent-hover: #0e5d6b;
+  --accent-subtle: #d8f3f6;
+  --accent-contrast: #ffffff;
+}
+
+@media (min-width: 600px) {
+  :root,
+  html[data-theme='dark'],
+  html[data-theme='light'] {
+    --page-padding: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root,
+  html[data-theme='dark'],
+  html[data-theme='light'] {
+    --page-padding: 48px;
+  }
+}

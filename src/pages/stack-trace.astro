@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StackTraceGame from '../components/game/StackTraceGame.astro';
+---
+
+<BaseLayout
+  title="Stack Trace"
+  description="Stack Trace is a browser-native sliding signal puzzle built with strict TypeScript, semantic HTML, and vanilla CSS."
+>
+  <header class="page-header">
+    <div class="container grid-12">
+      <div class="stack-page-heading">
+        <p class="eyebrow">Browser-native portfolio game</p>
+        <h1>Stack Trace</h1>
+        <p class="lede">
+          Reconfigure a compact wire system, trace the live component, and connect one source to
+          its receiver.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <StackTraceGame />
+  </div>
+</BaseLayout>
+
+<style>
+  .stack-page-heading {
+    grid-column: span 9;
+  }
+
+  @media (max-width: 899px) {
+    .stack-page-heading {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

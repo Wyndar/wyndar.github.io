@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { additionalAcademicWork, education } from '../data/education';
+import { experience, geophysicsExperience } from '../data/experience';
+import { site } from '../data/site';
+import { resumeSkillGroups } from '../data/skills';
+import { socialLinks } from '../data/social-links';
+
+const profileLinks = [
+  ...socialLinks.map((link) => ({
+    ...link,
+    value:
+      link.label === 'Email'
+        ? site.email
+        : link.href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''),
+  })),
+  {
+    label: 'Phone',
+    href: site.phoneHref,
+    external: false,
+    placeholder: false,
+    value: site.phone,
+  },
+] as const;
+---
+
+<BaseLayout
+  title="Résumé"
+  description="Accessible HTML résumé for a software developer working across game systems, applications, online services, and technical delivery."
+>
+  <article class="container page-shell resume">
+    <header class="page-header page-intro resume__header flow">
+      <p class="eyebrow page-intro__label">Accessible HTML résumé</p>
+      <h1 class="page-title">{site.publicName}</h1>
+      <p class="resume__role">{site.role}</p>
+      <p class="lede page-intro__lede">{site.description}</p>
+      <address class="resume__contact cluster">
+        <span>{site.location}</span>
+        <a class="inline-link" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="inline-link" href={site.phoneHref}>{site.phone}</a>
+      </address>
+      <div class="cluster page-actions">
+        <a class="button button--primary" href={site.resumes.software.href} download>
+          Download software CV
+        </a>
+        <a class="button button--secondary" href={site.resumes.appliedGeophysics.href} download>
+          Download geophysics CV
+        </a>
+        <a class="button button--secondary" href="/contact/">Contact details</a>
+      </div>
+      <p class="resume__file-note">
+        The Software Developer CV is the primary document. The Applied Geophysics CV provides
+        additional scientific and fieldwork context.
+      </p>
+    </header>
+
+    <section class="resume-section flow" aria-labelledby="resume-summary">
+      <h2 id="resume-summary">Professional summary</h2>
+      <p>{site.professionalSummary}</p>
+    </section>
+
+    <section class="resume-section flow" aria-labelledby="resume-experience">
+      <h2 id="resume-experience">Professional experience</h2>
+      <div class="resume-entry-list">
+        {
+          experience.map((entry) => (
+            <article class="resume-entry">
+              <div class="resume-entry__meta flow flow--tight">
+                <p class="resume-entry__dates">{entry.dates}</p>
+                {'employmentType' in entry && entry.employmentType && <p>{entry.employmentType}</p>}
+              </div>
+              <div class="resume-entry__body prose flow flow--tight">
+                <h3>{entry.role}</h3>
+                <p>{entry.organisation}</p>
+                <p>{entry.summary}</p>
+                <dl class="detail-list detail-list--compact">
+                  {
+                    entry.details.map((detail) => (
+                      <div class="detail-list__item">
+                        <dt>{detail.label}</dt>
+                        <dd class:list={{ 'placeholder-copy': 'placeholder' in detail && detail.placeholder }}>
+                          {detail.value}
+                        </dd>
+                      </div>
+                    ))
+                  }
+                </dl>
+                <h4>Responsibilities</h4>
+                <ul class="evidence-list">
+                  {entry.responsibilities.map((responsibility) => <li>{responsibility}</li>)}
+                </ul>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="resume-section flow" aria-labelledby="resume-capabilities">
+      <h2 id="resume-capabilities">Technical capabilities</h2>
+      <dl class="detail-list capability-list">
+        {
+          resumeSkillGroups.map((group) => (
+            <div class="detail-list__item">
+              <dt>{group.title}</dt>
+              <dd class="prose">
+                <ul>
+                  {group.capabilities.map((capability) => <li>{capability}</li>)}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="resume-section flow" aria-labelledby="resume-education">
+      <h2 id="resume-education">Education and research</h2>
+      <h3>{education.degree}</h3>
+      <dl class="detail-list">
+        <div class="detail-list__item">
+          <dt>Institution</dt>
+          <dd>{education.institution}</dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Dates</dt>
+          <dd>{education.dates}</dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Classification</dt>
+          <dd>{education.classification}, CGPA {education.cgpa}</dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Publication</dt>
+          <dd>
+            {education.publication.citation}
+            {' '}
+            <a class="inline-link" href={education.publication.href}>
+              DOI {education.publication.doi}
+            </a>
+          </dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Computational and analytical work</dt>
+          <dd class="prose flow flow--tight">
+            <p>
+              <a
+                class="inline-link"
+                href={education.computationalWork.repository}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {education.computationalWork.title}
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+              , {education.computationalWork.role}. {education.computationalWork.status}.
+            </p>
+            <p>{education.computationalWork.summary}</p>
+            <p>{education.computationalWork.validation}</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="resume-section flow" aria-labelledby="resume-additional-experience">
+      <h2 id="resume-additional-experience">Additional analytical experience</h2>
+      {
+        geophysicsExperience.map((entry) => (
+          <article class="resume-entry">
+            <div class="resume-entry__meta flow flow--tight">
+              <p class="resume-entry__dates">{entry.dates}</p>
+            </div>
+            <div class="resume-entry__body prose flow flow--tight">
+              <h3>{entry.role}</h3>
+              <p>{entry.organisation}</p>
+              <ul class="evidence-list">
+                {entry.responsibilities.map((responsibility) => <li>{responsibility}</li>)}
+              </ul>
+            </div>
+          </article>
+        ))
+      }
+      <div class="prose flow flow--tight">
+        <h3>Additional academic work</h3>
+        <ul class="evidence-list">
+          {additionalAcademicWork.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="resume-section flow" aria-labelledby="resume-links">
+      <h2 id="resume-links">Profiles and contact</h2>
+      <ul class="page-link-list link-list">
+        {
+          profileLinks.map((link) => (
+            <li>
+              <a
+                class="text-link"
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noreferrer' : undefined}
+              >
+                <span>{link.label}</span>
+                <span>{link.value}</span>
+                <span class="text-link">
+                  Open
+                  {link.external && <span class="sr-only"> (opens in a new tab)</span>}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .resume__contact {
+    color: var(--text-secondary);
+    font-style: normal;
+  }
+
+  .resume__contact > *:not(:last-child)::after {
+    content: '/';
+    margin-left: var(--space-2);
+    color: var(--border-strong);
+  }
+
+  @media (max-width: 599px) {
+    .resume__contact {
+      display: grid;
+      align-items: start;
+    }
+
+    .resume__contact > *::after {
+      display: none;
+    }
+  }
+</style>

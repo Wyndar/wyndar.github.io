@@ -1,0 +1,326 @@
+---
+import ThemeToggle from '../theme/ThemeToggle.astro';
+import { site } from '../../data/site';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navItems = [
+  { label: 'Work', href: '/projects/', route: '/projects/' },
+  { label: 'Experience', href: '/#experience', route: null },
+  { label: 'About', href: '/about/', route: '/about/' },
+  { label: 'Contact', href: '/contact/', route: '/contact/' },
+  { label: 'Résumé', href: '/resume/', route: '/resume/' },
+] as const;
+
+const isCurrent = (route: string | null) =>
+  route ? currentPath === route || currentPath.startsWith(route) : false;
+---
+
+<header class="site-header">
+  <div class="site-header__bar container">
+    <a class="wordmark" href="/" aria-label={`${site.publicName}, home`}>
+      <span>{site.publicName}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <ul role="list">
+        {
+          navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.route) ? 'page' : undefined}
+                data-current={isCurrent(item.route) ? 'true' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ThemeToggle />
+    </nav>
+
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-navigation"
+      aria-label="Open navigation"
+      data-nav-toggle
+    >
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <nav
+    class="mobile-nav"
+    id="mobile-navigation"
+    aria-label="Mobile navigation"
+    data-mobile-nav
+    hidden
+  >
+    <div class="container">
+      <ul role="list">
+        {
+          navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.route) ? 'page' : undefined}
+                data-current={isCurrent(item.route) ? 'true' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ThemeToggle />
+    </div>
+  </nav>
+</header>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-mobile-nav]');
+  const desktopBreakpoint = window.matchMedia('(min-width: 1024px)');
+  let previousBodyOverflow = '';
+
+  const setMenuState = (open: boolean, restoreFocus = false) => {
+    if (!trigger || !menu) return;
+
+    trigger.setAttribute('aria-expanded', String(open));
+    trigger.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    menu.hidden = !open;
+    document.body.dataset.menuOpen = open ? 'true' : 'false';
+
+    if (open) {
+      previousBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      menu.querySelector<HTMLAnchorElement>('a')?.focus();
+      return;
+    }
+
+    document.body.style.overflow = previousBodyOverflow;
+    delete document.body.dataset.menuOpen;
+    if (restoreFocus) trigger.focus();
+  };
+
+  trigger?.addEventListener('click', () => {
+    setMenuState(trigger.getAttribute('aria-expanded') !== 'true', true);
+  });
+
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) setMenuState(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && trigger?.getAttribute('aria-expanded') === 'true') {
+      event.preventDefault();
+      setMenuState(false, true);
+    }
+  });
+
+  desktopBreakpoint.addEventListener('change', (event) => {
+    if (event.matches && trigger?.getAttribute('aria-expanded') === 'true') {
+      setMenuState(false);
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (trigger?.getAttribute('aria-expanded') === 'true') setMenuState(false);
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    min-height: var(--header-height);
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  .site-header__bar {
+    display: flex;
+    height: var(--header-height);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--text-primary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .wordmark::before {
+    content: '';
+    width: 16px;
+    height: 1px;
+    margin-right: var(--space-1);
+    background: var(--accent);
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .desktop-nav ul {
+    display: flex;
+    align-items: center;
+    gap: var(--space-0-5);
+  }
+
+  .desktop-nav a,
+  .mobile-nav a {
+    position: relative;
+    display: inline-flex;
+    min-height: 44px;
+    padding-inline: var(--space-1);
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: var(--text-small);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .desktop-nav a::after,
+  .mobile-nav a::after {
+    content: '';
+    position: absolute;
+    right: var(--space-1);
+    bottom: 5px;
+    left: var(--space-1);
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--motion-fast) ease;
+  }
+
+  .desktop-nav a:hover,
+  .desktop-nav a[data-current='true'],
+  .mobile-nav a:hover,
+  .mobile-nav a[data-current='true'] {
+    color: var(--text-primary);
+  }
+
+  .desktop-nav a:hover::after,
+  .desktop-nav a[data-current='true']::after,
+  .mobile-nav a:hover::after,
+  .mobile-nav a[data-current='true']::after {
+    transform: scaleX(1);
+  }
+
+  .nav-toggle {
+    display: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-default);
+    color: var(--text-primary);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .nav-toggle span {
+    position: absolute;
+    width: 20px;
+    height: 1px;
+    background: currentColor;
+    transition: transform var(--motion-fast) ease;
+  }
+
+  .nav-toggle span:first-child {
+    transform: translateY(-4px);
+  }
+
+  .nav-toggle span:last-child {
+    transform: translateY(4px);
+  }
+
+  .nav-toggle[aria-expanded='true'] span:first-child {
+    transform: rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded='true'] span:last-child {
+    transform: rotate(-45deg);
+  }
+
+  .mobile-nav {
+    position: fixed;
+    inset: var(--header-height) 0 0;
+    z-index: 19;
+    overflow-y: auto;
+    border-top: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  .mobile-nav[hidden] {
+    display: none;
+  }
+
+  .mobile-nav .container {
+    padding-block: var(--space-4);
+  }
+
+  .mobile-nav ul {
+    display: grid;
+    margin-bottom: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-nav li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mobile-nav a {
+    width: 100%;
+    min-height: 56px;
+    padding-inline: 0;
+    font-size: var(--text-body-lg);
+  }
+
+  .mobile-nav a::after {
+    right: 0;
+    left: 0;
+  }
+
+  @media (max-width: 1023px) {
+    .desktop-nav {
+      display: none;
+    }
+
+    .nav-toggle {
+      display: inline-flex;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .desktop-nav a::after,
+    .mobile-nav a::after,
+    .nav-toggle span {
+      transition-duration: var(--motion-immediate);
+    }
+  }
+</style>

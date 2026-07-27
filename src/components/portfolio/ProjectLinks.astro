@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type ProjectData = CollectionEntry<'projects'>['data'];
+
+interface Props {
+  links: ProjectData['links'];
+}
+
+const { links } = Astro.props;
+---
+
+<ul class="project-link-list" role="list">
+  {
+    links.map((link) => (
+      <li class="project-link-list__item">
+        {link.placeholder || !link.href ? (
+          <div class="project-link-list__placeholder">
+            <span>{link.label}</span>
+            <span class="project-link-list__status">Link forthcoming</span>
+          </div>
+        ) : (
+          <a
+            class="project-link-list__link"
+            href={link.href}
+            rel={link.external ? 'external noopener' : undefined}
+          >
+            {link.label}
+            {link.external && (
+              <span class="visually-hidden"> (external link)</span>
+            )}
+          </a>
+        )}
+      </li>
+    ))
+  }
+</ul>

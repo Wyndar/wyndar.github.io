@@ -1,0 +1,170 @@
+{
+  "slug": "duel-breaker",
+  "title": "Duel Breaker",
+  "summary": "Duel Breaker is a competitive 2D arcade-action game where specialised Wardens redirect dangerous Breakers, convert the opposing court, and influence each rally.",
+  "role": "Lead Developer and Game Designer",
+  "status": "In development; public beta available",
+  "date": "Public beta launched 25 July 2026",
+  "featured": true,
+  "featuredOrder": 1,
+  "placeholder": false,
+  "technologies": [
+    "Gameplay architecture",
+    "Online multiplayer",
+    "Node.js and SQLite",
+    "Rendering and visual effects",
+    "Build and deployment"
+  ],
+  "platforms": [
+    "Android",
+    "Windows",
+    "Linux"
+  ],
+  "technicalHighlight": "Online play synchronises explicit gameplay state without relying on general-purpose networked physics or a conventional netcode package.",
+  "featureImage": {
+    "role": "Duel Breaker feature image",
+    "width": 1600,
+    "height": 1000,
+    "aspectRatio": "16:10",
+    "path": "/src/assets/project-media/duel-breaker/feature.png",
+    "altRequired": true,
+    "altText": "Duel Breaker start screen with the game logo above Start and Switch Account controls against a red and blue arena background.",
+    "fit": "contain"
+  },
+  "media": [
+    {
+      "role": "Duel Breaker case-study image",
+      "width": 2400,
+      "height": 1200,
+      "aspectRatio": "2:1",
+      "path": "/src/assets/project-media/duel-breaker/case-study.png",
+      "altRequired": true,
+      "altText": "Duel Breaker match showing two circular Warden paddles and rows of coloured bricks on a vertical neon court.",
+      "fit": "contain",
+      "caption": "Gameplay view from the public beta, showing the vertical court, two Wardens, and converted brick rows."
+    },
+    {
+      "role": "Duel Breaker technical screenshot",
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": "16:9",
+      "path": "/src/assets/project-media/duel-breaker/technical.png",
+      "altRequired": true,
+      "altText": "Duel Breaker mode selection screen with AI, local, and online multiplayer options.",
+      "fit": "contain",
+      "caption": "Mode selection exposes AI, local multiplayer, and server-based online play from one interface."
+    }
+  ],
+  "links": [
+    {
+      "label": "Visit the Duel Breaker official website",
+      "href": "https://ayopixels.com/games/duelbreaker",
+      "external": true,
+      "placeholder": false
+    },
+    {
+      "label": "View Duel Breaker on itch.io",
+      "href": "https://ayo-pixels.itch.io/duel-breaker",
+      "external": true,
+      "placeholder": false
+    }
+  ],
+  "caseStudyBody": [
+    {
+      "key": "introduction",
+      "heading": "Project introduction",
+      "paragraphs": [
+        "Duel Breaker is a competitive 2D arcade-action game combining paddle combat with brick conversion. Players control specialised Wardens, redirect increasingly dangerous Breakers, convert the opposing court, and use distinct abilities to influence each rally.",
+        "The game supports local and server-based online multiplayer, Single and Dual Breaker modes, AI opponents, ranked progression, missions, customisable loadouts, and keyboard, controller, and touch input."
+      ]
+    },
+    {
+      "key": "ownership",
+      "heading": "Role and ownership",
+      "paragraphs": [
+        "I lead Duel Breaker's game design and primary technical implementation. My work covers gameplay architecture, local and online multiplayer, account services, matchmaking, operational and player-data systems, databases, server infrastructure, rendering, shaders, visual effects, input, build automation, deployment, website integration, and release support. I coordinate with artists and designers on assets and presentation while retaining responsibility for their technical integration into the game."
+      ],
+      "items": [
+        "Game and systems design",
+        "Gameplay architecture and implementation",
+        "Local and online multiplayer",
+        "Matchmaking and server assignment",
+        "Account services",
+        "Player-data and operational systems",
+        "Database design and integration",
+        "Server infrastructure",
+        "Rendering, shaders, and visual effects",
+        "Asset integration",
+        "Input and platform support",
+        "Build automation and deployment",
+        "Website and distribution integration",
+        "Product and technical planning"
+      ]
+    },
+    {
+      "key": "problem",
+      "heading": "Problem",
+      "paragraphs": [
+        "Duel Breaker needed responsive local and online competition across Android, Windows, and Linux while preserving controlled match behaviour and supporting account, matchmaking, progression, and live operational systems. A conventional networked-physics approach would have added unnecessary state synchronisation and made online match behaviour more dependent on engine physics state."
+      ]
+    },
+    {
+      "key": "constraints",
+      "heading": "Constraints",
+      "paragraphs": [
+        "The current free-tier deployment supports four simultaneous 1v1 matches. Capacity-aware admission control stops new matches before the remaining session budget becomes unsafe, allowing active matches to finish before matchmaking starts a fresh server session."
+      ],
+      "items": [
+        "Android, Windows, and Linux build targets",
+        "Keyboard, controller, and touch input",
+        "Broad technical ownership concentrated in the Technical Lead role",
+        "Public beta operation while gameplay and service development continue",
+        "One current live backend service and deployment environment",
+        "Active matches must complete before a server session is rotated",
+        "Online play must avoid synchronising general-purpose physics state",
+        "SQLite stores operational and matchmaking data in the Node-backed service"
+      ]
+    },
+    {
+      "key": "approach",
+      "heading": "Approach",
+      "paragraphs": [
+        "I built the multiplayer layer around explicit gameplay-state synchronisation rather than synchronising a general-purpose physics simulation. The custom architecture keeps match behaviour under direct control and does not depend on a conventional third-party netcode framework.",
+        "Matchmaking considers the remaining live-session budget before assigning a match. When capacity becomes unsafe, admission pauses, active matches complete, and matchmaking starts a fresh server session."
+      ]
+    },
+    {
+      "key": "implementation",
+      "heading": "Implementation and system details",
+      "paragraphs": [
+        "The beta combines custom multiplayer, matchmaking, account and player-data services, SQLite-backed operational state, cross-platform input, rendering, shaders, visual effects, and website distribution support.",
+        "I also created custom build scripts for Android, Windows, and Linux to reduce manual release work across repeatable public builds."
+      ],
+      "items": [
+        "Explicit gameplay-state synchronisation",
+        "Custom multiplayer architecture",
+        "Matchmaking and server assignment",
+        "Capacity-aware admission control and session rotation",
+        "Node-backed service with SQLite operational data",
+        "Account and player-data services",
+        "Android, Windows, and Linux build automation",
+        "Rendering, shaders, VFX, input, and asset integration"
+      ]
+    },
+    {
+      "key": "outcomes",
+      "heading": "Outcomes",
+      "paragraphs": [
+        "The public beta launched on 25 July 2026. Two public build iterations were delivered across Android, Windows, and Linux through the Ayo Pixels website and itch.io.",
+        "The live beta uses capacity-aware matchmaking and server-session rotation. Local and online multiplayer were delivered without synchronising a general-purpose physics simulation, and custom multi-platform build scripts reduced manual release work."
+      ]
+    },
+    {
+      "key": "reflection",
+      "heading": "Reflection",
+      "paragraphs": [
+        "Building multiplayer around explicit gameplay state produced a leaner and more controllable system than synchronising general-purpose physics, but it also meant that reconciliation, lifecycle management, cleanup, and match-state transitions had to be designed explicitly. The hosting limits similarly forced matchmaking and server rotation to become part of the architecture rather than an operational afterthought. I would retain the state-driven approach while establishing stricter subsystem boundaries and broader automated operational coverage earlier as the project expands."
+      ]
+    }
+  ]
+}

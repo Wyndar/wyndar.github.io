@@ -1,0 +1,106 @@
+body {
+  font-family: 'Geist Variable', 'Geist', sans-serif;
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  color: var(--text-body);
+  font-feature-settings:
+    'ss01' 1,
+    'cv11' 1;
+}
+
+h1,
+h2,
+.display-type {
+  font-family: 'Lora', serif;
+  font-weight: 400;
+  color: var(--text-primary);
+}
+
+h1 {
+  font-size: var(--text-page-title);
+  line-height: var(--leading-display);
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: var(--text-h2);
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-family: 'Geist Variable', 'Geist', sans-serif;
+  font-size: var(--text-h3);
+  font-weight: 500;
+  line-height: var(--leading-heading);
+  color: var(--text-primary);
+}
+
+p {
+  max-width: var(--reading-width);
+}
+
+.mono,
+code,
+pre,
+kbd,
+samp,
+.meta,
+.tag {
+  font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+}
+
+.page-title {
+  max-width: 14ch;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 60ch;
+  font-size: var(--text-body-lg);
+  color: var(--text-secondary);
+}
+
+.eyebrow {
+  font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.section-heading {
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.section-intro {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.section-intro > p {
+  color: var(--text-secondary);
+}
+
+.placeholder-copy {
+  color: var(--text-secondary);
+}
+
+strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+em {
+  font-family: 'Lora', serif;
+}
+
+@media (max-width: 599px) {
+  .section-intro {
+    margin-bottom: var(--space-4);
+  }
+}

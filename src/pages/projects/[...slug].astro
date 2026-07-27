@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort(
+    (a, b) =>
+      (a.data.featuredOrder ?? Number.MAX_SAFE_INTEGER) -
+      (b.data.featuredOrder ?? Number.MAX_SAFE_INTEGER),
+  );
+  const flowProjects = projects.filter(({ data }) => !data.placeholder);
+
+  return projects.map((project) => {
+    const flowIndex = flowProjects.findIndex(
+      ({ data }) => data.slug === project.data.slug,
+    );
+    const nextProject =
+      flowIndex >= 0
+        ? flowProjects[(flowIndex + 1) % flowProjects.length]
+        : flowProjects[0];
+
+    return {
+      params: { slug: project.data.slug },
+      props: {
+        project,
+        nextProject,
+      },
+    };
+  });
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  nextProject: CollectionEntry<'projects'>;
+}
+
+const { project, nextProject } = Astro.props;
+---
+
+<ProjectLayout
+  project={project}
+  nextProject={{
+    slug: nextProject.data.slug,
+    title: nextProject.data.title,
+  }}
+/>

@@ -1,0 +1,111 @@
+{
+  "slug": "future-project",
+  "title": "Future Project Placeholder",
+  "summary": "A reserved case-study entry for a future project, preserving the intended editorial rhythm without implying a concept, platform, schedule, or result.",
+  "role": "Role not yet defined",
+  "status": "Future project not selected",
+  "featured": false,
+  "placeholder": true,
+  "technologies": [
+    "Technology selection pending"
+  ],
+  "technicalHighlight": "No technical highlight is claimed; replace this placeholder after a project has been selected and verified.",
+  "featureImage": {
+    "role": "Future project feature image",
+    "width": 1600,
+    "height": 1000,
+    "aspectRatio": "16:10",
+    "path": "/images/projects/future-project/feature.webp",
+    "altRequired": true,
+    "altText": "Alt text to be written after an approved future project feature image is supplied.",
+    "fit": "cover"
+  },
+  "media": [
+    {
+      "role": "Future project wide case-study banner",
+      "width": 2400,
+      "height": 1200,
+      "aspectRatio": "2:1",
+      "path": "/images/projects/future-project/case-study-banner.webp",
+      "altRequired": true,
+      "altText": "Alt text to be written after an approved future project case-study banner is supplied.",
+      "fit": "cover"
+    },
+    {
+      "role": "Future project technical screenshot or diagram",
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": "16:9",
+      "path": "/images/projects/future-project/technical-detail.webp",
+      "altRequired": true,
+      "altText": "Alt text to be written after approved future project technical media is supplied.",
+      "fit": "contain"
+    }
+  ],
+  "links": [
+    {
+      "label": "Project destination not yet available",
+      "href": "",
+      "external": false,
+      "placeholder": true
+    }
+  ],
+  "caseStudyBody": [
+    {
+      "key": "introduction",
+      "heading": "Project introduction",
+      "paragraphs": [
+        "This entry reserves a permanent content structure for a future project. The project concept, purpose, scope, platform, and schedule have not been selected."
+      ]
+    },
+    {
+      "key": "ownership",
+      "heading": "Role and ownership",
+      "paragraphs": [
+        "No role or ownership boundary exists for this placeholder. Replace this section after a project is selected and personal responsibility can be stated accurately."
+      ]
+    },
+    {
+      "key": "problem",
+      "heading": "Problem",
+      "paragraphs": [
+        "No problem statement has been defined. This section must be replaced with a verified user need or technical challenge before the entry represents real work."
+      ]
+    },
+    {
+      "key": "constraints",
+      "heading": "Constraints",
+      "paragraphs": [
+        "No constraints have been identified. Record only confirmed scope, platform, schedule, team, performance, accessibility, and tooling limits here."
+      ]
+    },
+    {
+      "key": "approach",
+      "heading": "Approach",
+      "paragraphs": [
+        "No approach has been chosen. Replace this paragraph with the evaluated options, selected direction, and supporting reasons for the future project."
+      ]
+    },
+    {
+      "key": "implementation",
+      "heading": "Implementation and system details",
+      "paragraphs": [
+        "There is no implementation to describe for this reserved entry. Add verified system and technical details only after development work exists."
+      ]
+    },
+    {
+      "key": "outcomes",
+      "heading": "Outcomes",
+      "paragraphs": [
+        "There are no results or measurements for this placeholder. Future claims must include enough context and evidence to be meaningful."
+      ]
+    },
+    {
+      "key": "reflection",
+      "heading": "Reflection",
+      "paragraphs": [
+        "Reflection is not applicable until a project has been selected and completed work can be evaluated honestly."
+      ]
+    }
+  ]
+}

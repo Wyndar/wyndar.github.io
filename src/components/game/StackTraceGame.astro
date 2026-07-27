@@ -1,0 +1,454 @@
+<section class="stack-game" data-stack-trace-game aria-labelledby="stack-game-title">
+  <div class="stack-game__intro">
+    <p class="eyebrow">Interactive system / 3×3 signal puzzle</p>
+    <h2 id="stack-game-title">Route one continuous signal.</h2>
+    <p>
+      Slide wire tiles into the blank cell until the cyan source reaches the receiver. Tile
+      orientation is fixed, and adjacent edges connect only when both wires face each other.
+    </p>
+    <ul class="stack-game__instructions">
+      <li>Click or tap an available tile to slide it.</li>
+      <li>Use arrow keys or WASD to move the blank.</li>
+      <li>Use Tab, then Enter or Space, to operate individual tiles.</li>
+    </ul>
+    <a class="text-link" href="/projects/">Return to selected work</a>
+  </div>
+
+  <div class="stack-game__play">
+    <div class="stack-game__readout" aria-label="Puzzle status">
+      <div>
+        <span>Moves</span>
+        <strong data-move-count>0</strong>
+      </div>
+      <div>
+        <span>Source</span>
+        <strong data-source-status>Preparing signal</strong>
+      </div>
+      <div>
+        <span>Receiver</span>
+        <strong data-receiver-status>Preparing receiver</strong>
+      </div>
+    </div>
+
+    <div class="stack-board-shell">
+      <div class="stack-board-wrap">
+        <div
+          class="stack-port stack-port--source"
+          data-source-port
+          aria-hidden="true"
+        >
+          <span>S</span>
+        </div>
+        <div
+          class="stack-port stack-port--receiver"
+          data-receiver-port
+          aria-hidden="true"
+        >
+          <span>R</span>
+        </div>
+        <div
+          class="stack-board"
+          data-game-board
+          role="group"
+          aria-label="Stack Trace board loading."
+          tabindex="0"
+        >
+          {
+            Array.from({ length: 9 }, (_, index) =>
+              index === 8 ? (
+                <div
+                  class="stack-blank"
+                  role="img"
+                  aria-label="Initial blank preview cell"
+                />
+              ) : (
+                <div class="stack-tile stack-tile--loading" aria-hidden="true">
+                  <span class="stack-tile__wire" data-direction={index % 2 ? 'north' : 'east'} />
+                  <span class="stack-tile__wire" data-direction={index % 2 ? 'south' : 'west'} />
+                  <span class="stack-tile__centre" />
+                </div>
+              ),
+            )
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="stack-game__controls">
+      <button class="button button--secondary" type="button" data-restart disabled>
+        Restart
+      </button>
+      <button class="button button--primary" type="button" data-new-puzzle>
+        New puzzle
+      </button>
+    </div>
+
+    <div class="stack-game__completion" data-completion hidden>
+      <p class="eyebrow">Signal received</p>
+      <p>
+        Connection complete in <strong data-completion-moves>0</strong>
+        <span>moves.</span>
+      </p>
+    </div>
+
+    <p class="sr-only" data-live-status aria-live="polite" aria-atomic="true">
+      Stack Trace is loading.
+    </p>
+    <noscript>
+      <p class="placeholder-note">
+        Stack Trace requires JavaScript for tile movement. All portfolio projects remain available
+        from the selected work index.
+      </p>
+    </noscript>
+  </div>
+</section>
+
+<script>
+  import '../../game/stack-trace/app.ts';
+</script>
+
+<style is:global>
+  .stack-game {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-3);
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .stack-game__intro {
+    grid-column: span 4;
+    align-self: start;
+    display: grid;
+    gap: var(--space-3);
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-3));
+  }
+
+  .stack-game__intro h2 {
+    font-size: clamp(2rem, 3.5vw, 3.5rem);
+  }
+
+  .stack-game__intro > p:not(.eyebrow),
+  .stack-game__instructions {
+    color: var(--text-secondary);
+  }
+
+  .stack-game__instructions {
+    display: grid;
+    gap: var(--space-1);
+    padding-left: var(--space-3);
+  }
+
+  .stack-game__play {
+    grid-column: 6 / -1;
+    min-width: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+  }
+
+  .stack-game__readout {
+    display: grid;
+    grid-template-columns: 0.65fr 1.2fr 1.2fr;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+  }
+
+  .stack-game__readout > div {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-2);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stack-game__readout span,
+  .stack-game__readout strong {
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    line-height: var(--leading-meta);
+  }
+
+  .stack-game__readout span {
+    font-size: var(--text-meta);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .stack-game__readout strong {
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--text-body);
+    overflow-wrap: anywhere;
+  }
+
+  .stack-board-shell {
+    width: min(100%, 640px);
+    margin-inline: auto;
+    padding: clamp(var(--space-4), 7vw, var(--space-6));
+  }
+
+  .stack-board-wrap {
+    position: relative;
+  }
+
+  .stack-board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+    aspect-ratio: 1;
+    padding: var(--space-1);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-subtle);
+  }
+
+  .stack-tile,
+  .stack-blank {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    border-radius: var(--radius-default);
+  }
+
+  .stack-tile {
+    display: block;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    background: var(--surface-raised);
+    cursor: pointer;
+    transition:
+      color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease;
+  }
+
+  .stack-tile:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+
+  .stack-tile:not(:disabled):hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+  }
+
+  .stack-tile[data-energised='true'] {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .stack-tile__wire {
+    position: absolute;
+    display: block;
+    background: currentColor;
+  }
+
+  .stack-tile__wire[data-direction='north'] {
+    inset: 0 calc(50% - 2px) 50%;
+  }
+
+  .stack-tile__wire[data-direction='east'] {
+    inset: calc(50% - 2px) 0 calc(50% - 2px) 50%;
+  }
+
+  .stack-tile__wire[data-direction='south'] {
+    inset: 50% calc(50% - 2px) 0;
+  }
+
+  .stack-tile__wire[data-direction='west'] {
+    inset: calc(50% - 2px) 50% calc(50% - 2px) 0;
+  }
+
+  .stack-tile[data-energised='true'] .stack-tile__wire[data-direction='north'],
+  .stack-tile[data-energised='true'] .stack-tile__wire[data-direction='south'] {
+    inset-inline: calc(50% - 3px);
+  }
+
+  .stack-tile[data-energised='true'] .stack-tile__wire[data-direction='east'],
+  .stack-tile[data-energised='true'] .stack-tile__wire[data-direction='west'] {
+    inset-block: calc(50% - 3px);
+  }
+
+  .stack-tile__centre {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 10px;
+    height: 10px;
+    border: 2px solid currentColor;
+    background: var(--surface-raised);
+    transform: translate(-50%, -50%);
+  }
+
+  .stack-tile[data-energised='true'] .stack-tile__centre {
+    width: 14px;
+    height: 14px;
+    background: var(--accent);
+  }
+
+  .stack-tile--loading {
+    pointer-events: none;
+  }
+
+  .stack-blank {
+    border: 1px dotted var(--border-strong);
+    background:
+      linear-gradient(var(--border), var(--border)) 50% 50% / 8px 1px no-repeat,
+      linear-gradient(var(--border), var(--border)) 50% 50% / 1px 8px no-repeat;
+  }
+
+  .stack-port {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    background: var(--surface);
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-meta);
+    line-height: 1;
+  }
+
+  .stack-port::after {
+    content: '';
+    position: absolute;
+    background: var(--accent);
+  }
+
+  .stack-port[data-direction='north'] {
+    transform: translate(-50%, calc(-100% - var(--space-1)));
+  }
+
+  .stack-port[data-direction='north']::after {
+    top: 100%;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: var(--space-1);
+  }
+
+  .stack-port[data-direction='east'] {
+    transform: translate(calc(100% + var(--space-1)), -50%);
+  }
+
+  .stack-port[data-direction='east']::after {
+    top: calc(50% - 1px);
+    right: 100%;
+    width: var(--space-1);
+    height: 2px;
+  }
+
+  .stack-port[data-direction='south'] {
+    transform: translate(-50%, calc(100% + var(--space-1)));
+  }
+
+  .stack-port[data-direction='south']::after {
+    bottom: 100%;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: var(--space-1);
+  }
+
+  .stack-port[data-direction='west'] {
+    transform: translate(calc(-100% - var(--space-1)), -50%);
+  }
+
+  .stack-port[data-direction='west']::after {
+    top: calc(50% - 1px);
+    left: 100%;
+    width: var(--space-1);
+    height: 2px;
+  }
+
+  .stack-port--receiver {
+    border-style: double;
+    border-width: 3px;
+  }
+
+  .stack-game[data-ready='true'] .stack-port--receiver {
+    color: var(--text-muted);
+    border-color: currentColor;
+  }
+
+  .stack-game:has(.stack-game__completion:not([hidden])) .stack-port--receiver {
+    color: var(--accent);
+  }
+
+  .stack-game__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+
+  .stack-game__completion {
+    margin-top: var(--space-3);
+    padding: var(--space-3);
+    border-left: 2px solid var(--accent);
+    background: var(--accent-subtle);
+  }
+
+  .stack-game__completion[hidden] {
+    display: none;
+  }
+
+  .stack-game__completion p + p {
+    margin-top: var(--space-1);
+  }
+
+  @media (max-width: 899px) {
+    .stack-game {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stack-game__intro,
+    .stack-game__play {
+      grid-column: 1;
+    }
+
+    .stack-game__intro {
+      position: static;
+    }
+  }
+
+  @media (max-width: 599px) {
+    .stack-game {
+      padding-block: var(--space-6) var(--space-8);
+    }
+
+    .stack-game__play {
+      padding: var(--space-2);
+    }
+
+    .stack-game__readout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stack-game__readout > div {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+
+    .stack-board-shell {
+      padding: var(--space-4);
+    }
+
+    .stack-board {
+      gap: var(--space-0-5);
+      padding: var(--space-0-5);
+    }
+
+    .stack-game__controls .button {
+      flex: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack-tile {
+      transition-duration: var(--motion-immediate);
+    }
+  }
+</style>

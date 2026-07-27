@@ -1,0 +1,85 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectMedia from './ProjectMedia.astro';
+
+type Composition = 'media-leading' | 'detail-leading' | 'wide';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  composition: Composition;
+}
+
+const { project, composition } = Astro.props;
+const { data } = project;
+const visibleTechnologies = data.technologies.slice(0, 5);
+const additionalTechnologyCount = Math.max(
+  data.technologies.length - visibleTechnologies.length,
+  0,
+);
+const destination = `/projects/${data.slug}/`;
+---
+
+<article
+  class:list={[
+    'project-preview',
+    `project-preview--${composition}`,
+    { 'project-preview--placeholder': data.placeholder },
+  ]}
+>
+  <div class="project-preview__media">
+    <ProjectMedia
+      role={data.featureImage.role}
+      width={data.featureImage.width}
+      height={data.featureImage.height}
+      aspectRatio={data.featureImage.aspectRatio}
+      path={data.featureImage.path}
+      altRequired={data.featureImage.altRequired}
+      altText={data.featureImage.altText}
+      fit={data.featureImage.fit}
+      compact
+      sizes={composition === 'wide'
+        ? '(max-width: 899px) calc(100vw - 40px), min(1200px, calc(100vw - 96px))'
+        : '(max-width: 899px) calc(100vw - 40px), min(700px, 58vw)'}
+    />
+  </div>
+
+  <div class="project-preview__details">
+    {data.placeholder && (
+      <p class="project-preview__label">Future project placeholder</p>
+    )}
+    <h2 class="project-preview__title">{data.title}</h2>
+    <p class="project-preview__summary">{data.summary}</p>
+
+    <dl class="project-preview__facts">
+      <div class="project-preview__fact">
+        <dt>Personal role</dt>
+        <dd>{data.role}</dd>
+      </div>
+      <div class="project-preview__fact">
+        <dt>Status</dt>
+        <dd>{data.status}</dd>
+      </div>
+      <div class="project-preview__fact">
+        <dt>Technical highlight</dt>
+        <dd>{data.technicalHighlight}</dd>
+      </div>
+    </dl>
+
+    <ul class="project-preview__technologies" aria-label={`${data.title} technical areas`}>
+      {visibleTechnologies.map((technology) => <li>{technology}</li>)}
+      {
+        additionalTechnologyCount > 0 && (
+          <li>{additionalTechnologyCount} additional technical areas</li>
+        )
+      }
+    </ul>
+
+    <a class="project-preview__link" href={destination}>
+      {
+        data.placeholder
+          ? 'View the future project placeholder'
+          : `Read the ${data.title} case study`
+      }
+    </a>
+  </div>
+</article>

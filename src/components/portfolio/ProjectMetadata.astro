@@ -1,0 +1,51 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type ProjectData = CollectionEntry<'projects'>['data'];
+
+interface Props {
+  project: ProjectData;
+}
+
+const { project } = Astro.props;
+---
+
+<aside class="project-metadata" aria-label={`${project.title} project metadata`}>
+  <dl class="project-metadata__list">
+    <div class="project-metadata__item">
+      <dt>Personal role</dt>
+      <dd>{project.role}</dd>
+    </div>
+    <div class="project-metadata__item">
+      <dt>Status</dt>
+      <dd>{project.status}</dd>
+    </div>
+    {
+      project.date && (
+        <div class="project-metadata__item">
+          <dt>Date</dt>
+          <dd>{project.date}</dd>
+        </div>
+      )
+    }
+    <div class="project-metadata__item">
+      <dt>Technical highlight</dt>
+      <dd>{project.technicalHighlight}</dd>
+    </div>
+    {
+      project.platforms && (
+        <div class="project-metadata__item">
+          <dt>Public build platforms</dt>
+          <dd>{project.platforms.join(', ')}</dd>
+        </div>
+      )
+    }
+  </dl>
+
+  <div class="project-metadata__technologies">
+    <h3 class="project-metadata__technologies-title">Technical areas</h3>
+    <ul class="project-metadata__technology-list" role="list">
+      {project.technologies.map((technology) => <li>{technology}</li>)}
+    </ul>
+  </div>
+</aside>

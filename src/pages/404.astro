@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The requested portfolio page could not be found."
+  noIndex
+>
+  <section class="container not-found page-shell error-page" aria-labelledby="error-title">
+    <p class="not-found__code error-page__code" aria-hidden="true">404</p>
+    <div class="error-page__content flow">
+      <h1 class="page-title" id="error-title">Page not found</h1>
+      <p>
+        The address may be incomplete, or the page may have moved. Portfolio content remains
+        available from the links below.
+      </p>
+      <nav class="cluster page-actions" aria-label="Page not found options">
+        <a class="button button--primary" href="/">Go to homepage</a>
+        <a class="button button--secondary" href="/projects/">View selected work</a>
+        <a class="text-link" href="/contact/">Open contact details</a>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>

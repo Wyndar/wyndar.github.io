@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/portfolio/Hero.astro';
+import SelectedWork from '../components/portfolio/SelectedWork.astro';
+import TechnicalProfile from '../components/portfolio/TechnicalProfile.astro';
+import GamePreview from '../components/portfolio/GamePreview.astro';
+import ExperienceSection from '../components/portfolio/ExperienceSection.astro';
+import EducationSection from '../components/portfolio/EducationSection.astro';
+import ContactSection from '../components/portfolio/ContactSection.astro';
+import { site } from '../data/site';
+
+const projects = (await getCollection('projects'))
+  .filter((entry) => entry.data.featured)
+  .sort(
+    (a, b) =>
+      (a.data.featuredOrder ?? Number.MAX_SAFE_INTEGER) -
+      (b.data.featuredOrder ?? Number.MAX_SAFE_INTEGER),
+  )
+  .map((entry) => entry.data);
+---
+
+<BaseLayout title={site.role} description={site.description}>
+  <Hero />
+  <SelectedWork projects={projects} />
+  <TechnicalProfile />
+  <GamePreview />
+  <ExperienceSection />
+  <EducationSection />
+  <ContactSection />
+</BaseLayout>

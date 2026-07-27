@@ -1,0 +1,129 @@
+---
+import { experience } from '../../data/experience';
+---
+
+<section class="section experience" id="experience" aria-labelledby="experience-title">
+  <div class="container">
+    <header class="section-intro">
+      <h2 class="section-heading" id="experience-title">Professional experience</h2>
+      <p>
+        Technical leadership at Ayo Interactive and freelance web delivery across games, services,
+        infrastructure, tools, and public-facing websites.
+      </p>
+    </header>
+
+    <div class="experience__list">
+      {
+        experience.map((entry) => (
+          <article class="experience-entry">
+            <header class="experience-entry__meta">
+              <p class="meta">{entry.dates}</p>
+              <h3>{entry.organisation}</h3>
+              <p>{entry.role}</p>
+              {'employmentType' in entry && entry.employmentType && (
+                <p class="experience-entry__type">{entry.employmentType}</p>
+              )}
+            </header>
+            <div class="experience-entry__body">
+              <p>{entry.summary}</p>
+              <ul>
+                {entry.homepageHighlights.map((highlight) => <li>{highlight}</li>)}
+              </ul>
+              <dl>
+                {
+                  entry.details.map((detail) => (
+                    <div>
+                      <dt>{detail.label}</dt>
+                      <dd class:list={{ 'placeholder-copy': 'placeholder' in detail && detail.placeholder }}>
+                        {detail.value}
+                      </dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .experience__list {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .experience-entry {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-3);
+    padding-block: var(--space-6);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .experience-entry__meta {
+    grid-column: span 3;
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+  }
+
+  .experience-entry__meta .meta,
+  .experience-entry__type {
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--text-muted);
+  }
+
+  .experience-entry__body {
+    grid-column: 5 / -1;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .experience-entry__body > p {
+    font-size: var(--text-body-lg);
+  }
+
+  .experience-entry__body ul {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-3);
+  }
+
+  .experience-entry__body dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+
+  .experience-entry__body dt {
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-meta);
+    color: var(--text-muted);
+  }
+
+  .experience-entry__body dd {
+    margin: var(--space-1) 0 0;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 767px) {
+    .experience-entry {
+      grid-template-columns: 1fr;
+      padding-block: var(--space-4);
+    }
+
+    .experience-entry__meta,
+    .experience-entry__body {
+      grid-column: 1;
+    }
+
+    .experience-entry__body dl {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

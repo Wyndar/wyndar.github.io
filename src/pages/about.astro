@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { additionalAcademicWork, education } from '../data/education';
+import { experience, geophysicsExperience } from '../data/experience';
+import { site } from '../data/site';
+
+const primaryExperience = experience[0];
+const geophysicsRole = geophysicsExperience[0];
+---
+
+<BaseLayout
+  title="About"
+  description="Background, professional context, and research foundations for a software developer working across interactive and technical systems."
+>
+  <article class="container page-shell page-shell--about">
+    <header class="page-header page-intro flow">
+      <p class="eyebrow page-intro__label">Professional biography</p>
+      <h1 class="page-title">About</h1>
+      <p class="lede page-intro__lede">
+        Software development across game systems, online services, infrastructure, tools, websites,
+        and interactive applications.
+      </p>
+    </header>
+
+    <section class="bio-section prose-section flow" aria-labelledby="about-biography">
+      <h2 id="about-biography">Working across systems</h2>
+      <div class="prose prose-flow">
+        <p>
+          I am {site.publicName}, a Software Developer and Technical Lead building game systems,
+          online services, deployment infrastructure, developer tools, websites, and interactive
+          applications.
+        </p>
+        <p>
+          At Ayo Interactive, I lead technical delivery for Ayo Pixels, its game-development
+          division. My work covers game design, gameplay architecture and implementation,
+          development tools, websites, backend services, databases, servers, build and deployment
+          pipelines, shaders, visual effects, and asset integration.
+        </p>
+        <p>
+          The role also includes translating product requirements into technical tasks,
+          coordinating delivery with artists and designers, and evaluating architecture,
+          performance, tooling, and deployment decisions. Duel Breaker and AetherKrafte are
+          selected examples of that work.
+        </p>
+        <p>
+          My B.Tech in Applied Geophysics provides an analytical and scientific foundation for this
+          software work. As Developer and Co-author of GeoCalculator, I helped convert manual,
+          chart-based petrophysical calculations into repeatable algorithms with manual, CSV, TSV,
+          XLSX, and JSON data workflows.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--compact detail-section flow" aria-labelledby="about-professional-context">
+      <h2 id="about-professional-context">Professional context</h2>
+      <dl class="detail-list">
+        <div class="detail-list__item">
+          <dt>Organisation</dt>
+          <dd>{primaryExperience.organisation}</dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Role</dt>
+          <dd>{primaryExperience.role}</dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Dates</dt>
+          <dd>{primaryExperience.dates}</dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Professional scope</dt>
+          <dd>{primaryExperience.summary}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="section section--compact detail-section flow" aria-labelledby="about-education">
+      <h2 id="about-education">Education and research</h2>
+      <dl class="research-facts">
+        <div class="detail-list__item">
+          <dt>Degree</dt>
+          <dd>{education.degree}</dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Institution</dt>
+          <dd>{education.institution}</dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Graduation</dt>
+          <dd>{education.dates}</dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Classification</dt>
+          <dd>{education.classification}, CGPA {education.cgpa}</dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Publication</dt>
+          <dd>
+            {education.publication.citation}
+            {' '}
+            <a class="inline-link" href={education.publication.href}>
+              DOI {education.publication.doi}
+            </a>
+          </dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Computational work</dt>
+          <dd>
+            <a
+              class="inline-link"
+              href={education.computationalWork.repository}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {education.computationalWork.title}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+            . {education.computationalWork.summary}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="section section--compact detail-section flow" aria-labelledby="about-additional-work">
+      <h2 id="about-additional-work">Additional analytical experience</h2>
+      <dl class="detail-list">
+        <div class="detail-list__item">
+          <dt>{geophysicsRole.dates}</dt>
+          <dd class="prose flow flow--tight">
+            <h3>{geophysicsRole.role}</h3>
+            <p>{geophysicsRole.organisation}</p>
+            <ul class="evidence-list">
+              {
+                geophysicsRole.responsibilities.map((responsibility) => (
+                  <li>{responsibility}</li>
+                ))
+              }
+            </ul>
+          </dd>
+        </div>
+        <div class="detail-list__item">
+          <dt>Academic fieldwork</dt>
+          <dd class="prose">
+            <ul class="evidence-list">
+              {additionalAcademicWork.map((item) => <li>{item}</li>)}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <nav class="section section--compact cluster page-actions" aria-label="Continue from the about page">
+      <a class="button button--primary" href="/projects/">View selected work</a>
+      <a class="button button--secondary" href="/resume/">View résumé</a>
+      <a class="text-link" href="/contact/">Open contact details</a>
+    </nav>
+  </article>
+</BaseLayout>

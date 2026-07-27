@@ -1,0 +1,143 @@
+---
+import ThemeToggle from '../theme/ThemeToggle.astro';
+import { site } from '../../data/site';
+import { socialLinks } from '../../data/social-links';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__grid container">
+    <div class="site-footer__identity">
+      <a class="site-footer__name" href="/">{site.publicName}</a>
+      <p>{site.role}</p>
+    </div>
+
+    <nav class="site-footer__links" aria-label="Footer navigation">
+      <a href="/projects/">Work</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/resume/">Résumé</a>
+    </nav>
+
+    <div class="site-footer__social">
+      {
+        socialLinks.map((link) => (
+          <a
+            href={link.href}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noreferrer' : undefined}
+          >
+            {link.label}
+            {link.external && <span class="sr-only"> (opens in a new tab)</span>}
+            {link.placeholder && <span class="sr-only"> (placeholder link)</span>}
+          </a>
+        ))
+      }
+    </div>
+
+    <ThemeToggle />
+  </div>
+
+  <div class="site-footer__small container">
+    <p>© {year} {site.publicName}.</p>
+    <p>Built as a static Astro site.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-8) var(--space-4);
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  .site-footer__identity {
+    grid-column: span 4;
+  }
+
+  .site-footer__name {
+    font-family: 'Lora', serif;
+    font-size: var(--text-h3);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .site-footer__identity p,
+  .site-footer__small {
+    color: var(--text-muted);
+  }
+
+  .site-footer__links,
+  .site-footer__social {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .site-footer__links {
+    grid-column: span 2;
+  }
+
+  .site-footer__social {
+    grid-column: span 3;
+  }
+
+  .site-footer a:not(.site-footer__name) {
+    width: fit-content;
+    color: var(--text-secondary);
+    text-underline-offset: 0.28em;
+  }
+
+  .site-footer a:hover {
+    color: var(--accent-hover);
+  }
+
+  .site-footer__small {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+  }
+
+  @media (max-width: 767px) {
+    .site-footer__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-4);
+    }
+
+    .site-footer__identity {
+      grid-column: 1 / -1;
+    }
+
+    .site-footer__links,
+    .site-footer__social {
+      grid-column: span 1;
+    }
+
+    .site-footer__small {
+      display: grid;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .site-footer__links,
+    .site-footer__social {
+      grid-column: 1;
+    }
+  }
+</style>
