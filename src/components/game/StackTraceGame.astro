@@ -1,51 +1,61 @@
 <section class="stack-game" data-stack-trace-game aria-labelledby="stack-game-title">
   <div class="stack-game__intro">
-    <p class="eyebrow">Interactive system / 3×3 signal puzzle</p>
-    <h2 id="stack-game-title">Route one continuous signal.</h2>
+    <p class="eyebrow">Interactive signal puzzle</p>
+    <h2 id="stack-game-title">Route every live connection.</h2>
     <p>
-      Slide wire tiles into the blank cell until the cyan source reaches the receiver. Tile
-      orientation is fixed, and adjacent edges connect only when both wires face each other.
+      Slide fixed wire tiles into the blank cell until each colored source reaches its matching
+      receiver.
     </p>
     <ul class="stack-game__instructions">
       <li>Click or tap an available tile to slide it.</li>
       <li>Use arrow keys or WASD to move the blank.</li>
       <li>Use Tab, then Enter or Space, to operate individual tiles.</li>
+      <li>A shared route is divided evenly by distance from each source.</li>
     </ul>
     <a class="text-link" href="/projects/">Return to selected work</a>
   </div>
 
   <div class="stack-game__play">
+    <fieldset class="stack-game__difficulty">
+      <legend class="sr-only">Select puzzle difficulty</legend>
+      <label>
+        <input type="radio" name="stack-difficulty" value="standard" data-difficulty checked />
+        <span>
+          <strong>Standard</strong>
+          <small>3×3, one signal</small>
+        </span>
+      </label>
+      <label>
+        <input type="radio" name="stack-difficulty" value="hard" data-difficulty />
+        <span>
+          <strong>Hard</strong>
+          <small>5×5, two signals</small>
+        </span>
+      </label>
+    </fieldset>
+
     <div class="stack-game__readout" aria-label="Puzzle status">
       <div>
         <span>Moves</span>
         <strong data-move-count>0</strong>
       </div>
       <div>
-        <span>Source</span>
-        <strong data-source-status>Preparing signal</strong>
+        <span>Mode</span>
+        <strong data-mode-status>Standard, 3 by 3</strong>
       </div>
       <div>
-        <span>Receiver</span>
-        <strong data-receiver-status>Preparing receiver</strong>
+        <span>Signals</span>
+        <strong data-source-status>Preparing signals</strong>
+      </div>
+      <div>
+        <span>Receivers</span>
+        <strong data-receiver-status>Preparing receivers</strong>
       </div>
     </div>
 
     <div class="stack-board-shell">
       <div class="stack-board-wrap">
-        <div
-          class="stack-port stack-port--source"
-          data-source-port
-          aria-hidden="true"
-        >
-          <span>S</span>
-        </div>
-        <div
-          class="stack-port stack-port--receiver"
-          data-receiver-port
-          aria-hidden="true"
-        >
-          <span>R</span>
-        </div>
+        <div data-game-ports></div>
         <div
           class="stack-board"
           data-game-board
@@ -109,6 +119,8 @@
 
 <style is:global>
   .stack-game {
+    --signal-cyan: var(--accent);
+    --signal-amber: #a95f00;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--space-6) var(--space-3);
@@ -147,9 +159,89 @@
     background: var(--surface);
   }
 
+  :root[data-theme='dark'] .stack-game {
+    --signal-amber: #f0b24b;
+  }
+
+  .stack-game__difficulty {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    border: 0;
+  }
+
+  .stack-game__difficulty label {
+    position: relative;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .stack-game__difficulty input {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .stack-game__difficulty label > span {
+    display: grid;
+    gap: var(--space-0-5);
+    min-height: 100%;
+    padding: var(--space-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-default);
+    color: var(--text-secondary);
+    background: var(--surface-subtle);
+    transition:
+      color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease,
+      transform var(--motion-fast) ease;
+  }
+
+  .stack-game__difficulty label:hover > span {
+    border-color: var(--accent);
+  }
+
+  .stack-game__difficulty input:checked + span {
+    border-color: var(--accent);
+    color: var(--text-body);
+    background: var(--accent-subtle);
+  }
+
+  .stack-game__difficulty input:focus-visible + span {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  .stack-game__difficulty label:active > span {
+    transform: translateY(1px);
+  }
+
+  .stack-game__difficulty strong,
+  .stack-game__difficulty small {
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+  }
+
+  .stack-game__difficulty strong {
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .stack-game__difficulty small {
+    font-size: var(--text-meta);
+    color: var(--text-secondary);
+  }
+
   .stack-game__readout {
     display: grid;
-    grid-template-columns: 0.65fr 1.2fr 1.2fr;
+    grid-template-columns: 0.55fr 1fr 1.2fr 1.2fr;
     border-top: 1px solid var(--border);
     border-left: 1px solid var(--border);
   }
@@ -195,7 +287,7 @@
 
   .stack-board {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--board-size, 3), minmax(0, 1fr));
     gap: var(--space-1);
     aspect-ratio: 1;
     padding: var(--space-1);
@@ -234,8 +326,25 @@
   }
 
   .stack-tile[data-energised='true'] {
-    color: var(--accent);
-    border-color: var(--accent);
+    color: var(--signal-cyan);
+    border-color: currentColor;
+  }
+
+  .stack-tile[data-energised='true'][data-signal='signal-amber'] {
+    color: var(--signal-amber);
+  }
+
+  .stack-tile[data-energised='true'][data-signal='mixed'] {
+    color: var(--text-muted);
+    border-color: var(--border-strong);
+  }
+
+  .stack-tile__wire[data-signal='signal-cyan'] {
+    background: var(--signal-cyan);
+  }
+
+  .stack-tile__wire[data-signal='signal-amber'] {
+    background: var(--signal-amber);
   }
 
   .stack-tile__wire {
@@ -280,12 +389,6 @@
     transform: translate(-50%, -50%);
   }
 
-  .stack-tile[data-energised='true'] .stack-tile__centre {
-    width: 14px;
-    height: 14px;
-    background: var(--accent);
-  }
-
   .stack-tile--loading {
     pointer-events: none;
   }
@@ -304,8 +407,8 @@
     width: 32px;
     height: 32px;
     place-items: center;
-    border: 1px solid var(--accent);
-    color: var(--accent);
+    border: 1px solid var(--signal-cyan);
+    color: var(--signal-cyan);
     background: var(--surface);
     font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
     font-size: var(--text-meta);
@@ -315,7 +418,12 @@
   .stack-port::after {
     content: '';
     position: absolute;
-    background: var(--accent);
+    background: currentColor;
+  }
+
+  .stack-port[data-signal='signal-amber'] {
+    color: var(--signal-amber);
+    border-color: currentColor;
   }
 
   .stack-port[data-direction='north'] {
@@ -367,13 +475,22 @@
     border-width: 3px;
   }
 
-  .stack-game[data-ready='true'] .stack-port--receiver {
+  .stack-port--receiver[data-powered='false'] {
     color: var(--text-muted);
     border-color: currentColor;
   }
 
-  .stack-game:has(.stack-game__completion:not([hidden])) .stack-port--receiver {
-    color: var(--accent);
+  .stack-port--receiver[data-powered='true'][data-signal='signal-cyan'] {
+    color: var(--signal-cyan);
+  }
+
+  .stack-port--receiver[data-powered='true'][data-signal='signal-amber'] {
+    color: var(--signal-amber);
+  }
+
+  .stack-game[data-difficulty='hard'] .stack-tile__centre {
+    width: 8px;
+    height: 8px;
   }
 
   .stack-game__controls {
@@ -441,13 +558,23 @@
       padding: var(--space-0-5);
     }
 
+    .stack-game[data-difficulty='hard'] .stack-board-shell {
+      padding-inline: var(--space-3);
+    }
+
+    .stack-game[data-difficulty='hard'] .stack-port {
+      width: 26px;
+      height: 26px;
+    }
+
     .stack-game__controls .button {
       flex: 1;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .stack-tile {
+    .stack-tile,
+    .stack-game__difficulty label > span {
       transition-duration: var(--motion-immediate);
     }
   }

@@ -17,20 +17,25 @@ export function solveSignal(
   tiles: Array<WireTile | null>,
   source: BorderPort,
   receiver: BorderPort,
+  size = Math.sqrt(tiles.length),
 ): SignalResult {
   const energisedTileIds = new Set<string>();
+  const distances = new Map<string, number>();
   const sourceTile = tiles[source.cellIndex];
 
-  if (!sourceTile || !hasDirection(sourceTile.mask, source.outwardDirection)) {
-    return { energisedTileIds, receiverPowered: false };
+  if (
+    !sourceTile ||
+    !hasDirection(sourceTile.mask, source.outwardDirection)
+  ) {
+    return { energisedTileIds, distances, receiverPowered: false };
   }
 
   const queue = [source.cellIndex];
-  const visited = new Set<number>();
+  const distanceByIndex = new Map<number, number>([[source.cellIndex, 0]]);
 
   while (queue.length > 0) {
     const currentIndex = queue.shift();
-    if (currentIndex === undefined || visited.has(currentIndex)) {
+    if (currentIndex === undefined) {
       continue;
     }
 
@@ -39,8 +44,8 @@ export function solveSignal(
       continue;
     }
 
-    visited.add(currentIndex);
     energisedTileIds.add(currentTile.id);
+    distances.set(currentTile.id, distanceByIndex.get(currentIndex) ?? 0);
 
     for (const direction of [
       Direction.North,
@@ -48,13 +53,14 @@ export function solveSignal(
       Direction.South,
       Direction.West,
     ] as const) {
-      const adjacentIndex = neighbourIndex(currentIndex, direction);
-      if (adjacentIndex === null || visited.has(adjacentIndex)) {
+      const adjacentIndex = neighbourIndex(currentIndex, direction, size);
+      if (adjacentIndex === null || distanceByIndex.has(adjacentIndex)) {
         continue;
       }
 
       const adjacentTile = tiles[adjacentIndex];
       if (adjacentTile && tilesConnect(currentTile.mask, direction, adjacentTile.mask)) {
+        distanceByIndex.set(adjacentIndex, (distanceByIndex.get(currentIndex) ?? 0) + 1);
         queue.push(adjacentIndex);
       }
     }
@@ -67,5 +73,5 @@ export function solveSignal(
       hasDirection(receiverTile.mask, receiver.outwardDirection),
   );
 
-  return { energisedTileIds, receiverPowered };
+  return { energisedTileIds, distances, receiverPowered };
 }

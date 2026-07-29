@@ -101,3 +101,27 @@ test('new puzzle resets move state and keeps the portfolio exit available', asyn
     '/projects/',
   );
 });
+
+test('hard mode creates a 5 by 5 board with two color-coded source and receiver pairs', async ({
+  page,
+}) => {
+  await page.goto('/stack-trace/');
+  const game = page.locator('[data-stack-trace-game]');
+  await expect(game).toHaveAttribute('data-ready', 'true');
+
+  await page.getByRole('radio', { name: /Hard/ }).check();
+
+  await expect(game).toHaveAttribute('data-difficulty', 'hard');
+  await expect(page.locator('[data-mode-status]')).toHaveText('Hard, 5 by 5');
+  await expect(page.locator('[data-game-board] .stack-tile')).toHaveCount(24);
+  await expect(page.locator('[data-game-board] .stack-blank')).toHaveCount(1);
+  await expect(page.locator('.stack-port--source')).toHaveCount(2);
+  await expect(page.locator('.stack-port--receiver')).toHaveCount(2);
+  await expect(page.locator('.stack-port[data-signal="signal-cyan"]')).toHaveCount(2);
+  await expect(page.locator('.stack-port[data-signal="signal-amber"]')).toHaveCount(2);
+  await expect(page.locator('[data-live-status]')).toContainText('Hard mode selected');
+
+  const availableCount = await page.locator('.stack-tile:not(:disabled)').count();
+  expect(availableCount).toBeGreaterThanOrEqual(2);
+  expect(availableCount).toBeLessThanOrEqual(4);
+});

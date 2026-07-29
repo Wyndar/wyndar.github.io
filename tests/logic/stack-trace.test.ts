@@ -20,9 +20,14 @@ import { solveSignal, tilesConnect } from '../../src/game/stack-trace/signal.ts'
 import {
   createBoardState,
   moveTile,
+  resolveDirectionalSignals,
   restartPuzzle,
 } from '../../src/game/stack-trace/state.ts';
-import type { BorderPort, WireTile } from '../../src/game/stack-trace/types.ts';
+import type {
+  BorderPort,
+  PuzzleDefinition,
+  WireTile,
+} from '../../src/game/stack-trace/types.ts';
 
 let passedTests = 0;
 
@@ -125,6 +130,11 @@ describe('connectivity and signal propagation', () => {
 
     assert.equal(signal.receiverPowered, true);
     assert.deepEqual([...signal.energisedTileIds], ['a', 'b', 'c']);
+    assert.deepEqual([...signal.distances], [
+      ['a', 0],
+      ['b', 1],
+      ['c', 2],
+    ]);
   });
 
   test('source and receiver require the correct outward-facing edge', () => {
@@ -257,32 +267,47 @@ describe('deterministic puzzle generation', () => {
   for (const seed of [1, 2, 3, 19, 100, 48879, 20260727]) {
     test(`seed ${seed} creates a verified, legal puzzle`, () => {
       const puzzle = createPuzzle(seed);
-      const solved = solveSignal(puzzle.solvedTiles, puzzle.source, puzzle.receiver);
-      const shuffled = solveSignal(puzzle.initialTiles, puzzle.source, puzzle.receiver);
-      const pathSet = new Set(puzzle.solutionPath);
+      assert.equal(puzzle.circuits.length, 1);
 
-      assert.equal(solved.receiverPowered, true);
-      assert.equal(shuffled.receiverPowered, false);
-      assert.equal(pathSet.size, puzzle.solutionPath.length);
-      assert.ok(puzzle.solutionPath.length >= 4 && puzzle.solutionPath.length <= 6);
-      assert.equal(pathSet.has(findBlank(puzzle.solvedTiles)), false);
-
-      for (let index = 1; index < puzzle.solutionPath.length; index += 1) {
-        assert.equal(
-          areAdjacent(
-            puzzle.solutionPath[index - 1] as number,
-            puzzle.solutionPath[index] as number,
-          ),
-          true,
+      for (const circuit of puzzle.circuits) {
+        const solved = solveSignal(
+          puzzle.solvedTiles,
+          circuit.source,
+          circuit.receiver,
+          puzzle.size,
         );
-      }
+        const shuffled = solveSignal(
+          puzzle.initialTiles,
+          circuit.source,
+          circuit.receiver,
+          puzzle.size,
+        );
+        const pathSet = new Set(circuit.solutionPath);
 
-      for (const pathIndex of puzzle.solutionPath) {
-        assert.equal(isSupportedMask(puzzle.solvedTiles[pathIndex]?.mask ?? Direction.None), true);
+        assert.equal(solved.receiverPowered, true);
+        assert.equal(shuffled.receiverPowered, false);
+        assert.equal(pathSet.size, circuit.solutionPath.length);
+        assert.ok(circuit.solutionPath.length >= 4 && circuit.solutionPath.length <= 6);
+        assert.equal(pathSet.has(findBlank(puzzle.solvedTiles)), false);
+
+        for (let index = 1; index < circuit.solutionPath.length; index += 1) {
+          assert.equal(
+            areAdjacent(
+              circuit.solutionPath[index - 1] as number,
+              circuit.solutionPath[index] as number,
+              puzzle.size,
+            ),
+            true,
+          );
+        }
+
+        for (const pathIndex of circuit.solutionPath) {
+          assert.equal(isSupportedMask(puzzle.solvedTiles[pathIndex]?.mask ?? Direction.None), true);
+        }
       }
 
       assert.equal(
-        arrangementKey(reverseShuffle(puzzle.initialTiles, puzzle.shuffleMoves)),
+        arrangementKey(reverseShuffle(puzzle.initialTiles, puzzle.shuffleMoves, puzzle.size)),
         arrangementKey(puzzle.solvedTiles),
       );
     });
@@ -294,11 +319,10 @@ describe('deterministic puzzle generation', () => {
     const different = createPuzzle(43);
 
     assert.equal(arrangementKey(first.initialTiles), arrangementKey(repeated.initialTiles));
-    assert.deepEqual(first.source, repeated.source);
-    assert.deepEqual(first.receiver, repeated.receiver);
+    assert.deepEqual(first.circuits, repeated.circuits);
     assert.notEqual(
-      `${arrangementKey(first.initialTiles)}:${first.source.cellIndex}:${first.receiver.cellIndex}`,
-      `${arrangementKey(different.initialTiles)}:${different.source.cellIndex}:${different.receiver.cellIndex}`,
+      `${arrangementKey(first.initialTiles)}:${JSON.stringify(first.circuits)}`,
+      `${arrangementKey(different.initialTiles)}:${JSON.stringify(different.circuits)}`,
     );
   });
 
@@ -313,6 +337,196 @@ describe('deterministic puzzle generation', () => {
 
     assert.equal(arrangementKey(tiles), arrangementKey(puzzle.solvedTiles));
   });
+});
+
+describe('hard mode generation', () => {
+  for (const seed of [7, 42, 2026, 20260729]) {
+    test(`hard seed ${seed} creates two independent, reversible signal paths`, () => {
+      const puzzle = createPuzzle(seed, 'hard');
+      assert.equal(puzzle.size, 5);
+      assert.equal(puzzle.circuits.length, 2);
+      assert.equal(puzzle.initialTiles.length, 25);
+      assert.equal(puzzle.circuits[0]?.signalColor, 'signal-cyan');
+      assert.equal(puzzle.circuits[1]?.signalColor, 'signal-amber');
+
+      const occupied = new Set<number>();
+      for (const circuit of puzzle.circuits) {
+        assert.ok(circuit.solutionPath.length >= 7 && circuit.solutionPath.length <= 11);
+        for (const pathIndex of circuit.solutionPath) {
+          assert.equal(occupied.has(pathIndex), false);
+          occupied.add(pathIndex);
+        }
+        assert.equal(
+          solveSignal(
+            puzzle.solvedTiles,
+            circuit.source,
+            circuit.receiver,
+            puzzle.size,
+          ).receiverPowered,
+          true,
+        );
+        assert.equal(
+          solveSignal(
+            puzzle.initialTiles,
+            circuit.source,
+            circuit.receiver,
+            puzzle.size,
+          ).receiverPowered,
+          false,
+        );
+      }
+
+      assert.equal(
+        arrangementKey(reverseShuffle(puzzle.initialTiles, puzzle.shuffleMoves, puzzle.size)),
+        arrangementKey(puzzle.solvedTiles),
+      );
+    });
+  }
+});
+
+describe('multi-source signal state', () => {
+  test('an odd contested route splits only its equal-distance centre tile', () => {
+    const tiles: Array<WireTile | null> = [
+      null,
+      tile('d1', WireMasks.Vertical),
+      tile('d2', WireMasks.CornerES),
+      tile('a', WireMasks.Horizontal),
+      tile('b', WireMasks.Horizontal),
+      tile('c', WireMasks.Horizontal),
+      tile('d3', WireMasks.CornerWN),
+      tile('d4', WireMasks.Vertical),
+      tile('d5', WireMasks.CornerSW),
+    ];
+    const puzzle: PuzzleDefinition = {
+      difficulty: 'hard',
+      size: 3,
+      seed: 1,
+      circuits: [
+        {
+          source,
+          receiver,
+          signalColor: 'signal-cyan',
+          solutionPath: [3, 4, 5],
+        },
+        {
+          source: receiver,
+          receiver: source,
+          signalColor: 'signal-amber',
+          solutionPath: [5, 4, 3],
+        },
+      ],
+      solvedTiles: tiles,
+      initialTiles: tiles,
+      shuffleMoves: [],
+    };
+
+    const state = createBoardState(puzzle);
+    assert.deepEqual(state.energisedSignals.get('a'), ['signal-cyan']);
+    assert.deepEqual(state.energisedSignals.get('b'), ['signal-cyan', 'signal-amber']);
+    assert.deepEqual(state.energisedSignals.get('c'), ['signal-amber']);
+    assert.equal(
+      state.directionalSignals.get('b')?.get(Direction.West),
+      'signal-cyan',
+    );
+    assert.equal(
+      state.directionalSignals.get('b')?.get(Direction.East),
+      'signal-amber',
+    );
+    assert.deepEqual(state.transmittingCircuits, [true, true]);
+    assert.deepEqual(state.poweredCircuits, [true, true]);
+  });
+
+  for (const [length, expectedCyan, expectedAmber, expectedSplit] of [
+    [2, 1, 1, 0],
+    [3, 1, 1, 1],
+    [4, 2, 2, 0],
+    [5, 2, 2, 1],
+  ] as const) {
+    test(`${length} contested tiles resolve to ${expectedCyan} cyan, ${expectedAmber} amber, and ${expectedSplit} split`, () => {
+      const routeIndices = Array.from({ length }, (_, offset) => 10 + offset);
+      const routeTiles = routeIndices.map((_, offset) =>
+        tile(`route-${offset}`, WireMasks.Horizontal),
+      );
+      const tiles = Array.from<WireTile | null>({ length: 25 }).fill(null);
+      routeIndices.forEach((tileIndex, offset) => {
+        tiles[tileIndex] = routeTiles[offset] as WireTile;
+      });
+      const routeSource: BorderPort = {
+        cellIndex: routeIndices[0] as number,
+        outwardDirection: Direction.West,
+      };
+      const routeReceiver: BorderPort = {
+        cellIndex: routeIndices[length - 1] as number,
+        outwardDirection: Direction.East,
+      };
+      const puzzle: PuzzleDefinition = {
+        difficulty: 'hard',
+        size: 5,
+        seed: length,
+        circuits: [
+          {
+            source: routeSource,
+            receiver: routeReceiver,
+            signalColor: 'signal-cyan',
+            solutionPath: routeIndices,
+          },
+          {
+            source: routeReceiver,
+            receiver: routeSource,
+            signalColor: 'signal-amber',
+            solutionPath: [...routeIndices].reverse(),
+          },
+        ],
+        solvedTiles: tiles,
+        initialTiles: tiles,
+        shuffleMoves: [],
+      };
+      const signals = [
+        {
+          energisedTileIds: new Set(routeTiles.map(({ id }) => id)),
+          distances: new Map(routeTiles.map(({ id }, index) => [id, index])),
+          receiverPowered: false,
+        },
+        {
+          energisedTileIds: new Set(routeTiles.map(({ id }) => id)),
+          distances: new Map(
+            routeTiles.map(({ id }, index) => [id, length - index - 1]),
+          ),
+          receiverPowered: false,
+        },
+      ];
+
+      const resolved = resolveDirectionalSignals(tiles, puzzle, signals);
+      let cyanCount = 0;
+      let amberCount = 0;
+      let splitCount = 0;
+      resolved.forEach((directions) => {
+        const colors = new Set(directions.values());
+        if (colors.size === 2) {
+          splitCount += 1;
+        } else if (colors.has('signal-cyan')) {
+          cyanCount += 1;
+        } else if (colors.has('signal-amber')) {
+          amberCount += 1;
+        }
+      });
+
+      assert.equal(cyanCount, expectedCyan);
+      assert.equal(amberCount, expectedAmber);
+      assert.equal(splitCount, expectedSplit);
+      if (expectedSplit === 1) {
+        const middleTile = routeTiles[Math.floor(length / 2)] as WireTile;
+        assert.equal(
+          resolved.get(middleTile.id)?.get(Direction.West),
+          'signal-cyan',
+        );
+        assert.equal(
+          resolved.get(middleTile.id)?.get(Direction.East),
+          'signal-amber',
+        );
+      }
+    });
+  }
 });
 
 console.log(`\n${passedTests} Stack Trace logic tests passed.`);

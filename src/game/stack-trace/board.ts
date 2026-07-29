@@ -1,57 +1,61 @@
 import { CardinalDirections, Direction, opposite, type Direction as DirectionValue } from './directions.ts';
 import type { WireTile } from './types.ts';
 
-export const BOARD_SIZE = 3;
-export const CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
-
-export function rowOf(index: number): number {
-  return Math.floor(index / BOARD_SIZE);
+export function rowOf(index: number, size = 3): number {
+  return Math.floor(index / size);
 }
 
-export function columnOf(index: number): number {
-  return index % BOARD_SIZE;
+export function columnOf(index: number, size = 3): number {
+  return index % size;
 }
 
-export function indexOf(row: number, column: number): number | null {
-  if (row < 0 || row >= BOARD_SIZE || column < 0 || column >= BOARD_SIZE) {
+export function indexOf(row: number, column: number, size = 3): number | null {
+  if (row < 0 || row >= size || column < 0 || column >= size) {
     return null;
   }
-  return row * BOARD_SIZE + column;
+  return row * size + column;
 }
 
-export function neighbourIndex(index: number, direction: DirectionValue): number | null {
-  const row = rowOf(index);
-  const column = columnOf(index);
+export function neighbourIndex(
+  index: number,
+  direction: DirectionValue,
+  size = 3,
+): number | null {
+  const row = rowOf(index, size);
+  const column = columnOf(index, size);
 
   switch (direction) {
     case Direction.North:
-      return indexOf(row - 1, column);
+      return indexOf(row - 1, column, size);
     case Direction.East:
-      return indexOf(row, column + 1);
+      return indexOf(row, column + 1, size);
     case Direction.South:
-      return indexOf(row + 1, column);
+      return indexOf(row + 1, column, size);
     case Direction.West:
-      return indexOf(row, column - 1);
+      return indexOf(row, column - 1, size);
     default:
       return null;
   }
 }
 
-export function neighbours(index: number): Array<{ index: number; direction: DirectionValue }> {
+export function neighbours(
+  index: number,
+  size = 3,
+): Array<{ index: number; direction: DirectionValue }> {
   return CardinalDirections.flatMap((direction) => {
-    const neighbour = neighbourIndex(index, direction);
+    const neighbour = neighbourIndex(index, direction, size);
     return neighbour === null ? [] : [{ index: neighbour, direction }];
   });
 }
 
-export function directionBetween(fromIndex: number, toIndex: number): DirectionValue {
+export function directionBetween(fromIndex: number, toIndex: number, size = 3): DirectionValue {
   return (
-    neighbours(fromIndex).find(({ index }) => index === toIndex)?.direction ?? Direction.None
+    neighbours(fromIndex, size).find(({ index }) => index === toIndex)?.direction ?? Direction.None
   );
 }
 
-export function areAdjacent(firstIndex: number, secondIndex: number): boolean {
-  return directionBetween(firstIndex, secondIndex) !== Direction.None;
+export function areAdjacent(firstIndex: number, secondIndex: number, size = 3): boolean {
+  return directionBetween(firstIndex, secondIndex, size) !== Direction.None;
 }
 
 export function findBlank(tiles: Array<WireTile | null>): number {
@@ -65,9 +69,10 @@ export function findBlank(tiles: Array<WireTile | null>): number {
 export function swapWithBlank(
   tiles: Array<WireTile | null>,
   tileIndex: number,
+  size = Math.sqrt(tiles.length),
 ): Array<WireTile | null> {
   const blankIndex = findBlank(tiles);
-  if (!areAdjacent(blankIndex, tileIndex) || tiles[tileIndex] === null) {
+  if (!areAdjacent(blankIndex, tileIndex, size) || tiles[tileIndex] === null) {
     return [...tiles];
   }
 

@@ -1,4 +1,4 @@
-import { neighbourIndex, rowOf, columnOf } from './board.ts';
+import { neighbourIndex, neighbours, rowOf, columnOf } from './board.ts';
 import {
   Direction,
   directionName,
@@ -9,12 +9,20 @@ import {
 import { createPuzzle } from './generator.ts';
 import { createRuntimeSeed } from './random.ts';
 import { createBoardState, moveTile, restartPuzzle } from './state.ts';
-import type { BoardState, BorderPort, PuzzleDefinition, WireTile } from './types.ts';
+import type {
+  BoardState,
+  BorderPort,
+  Difficulty,
+  PuzzleDefinition,
+  SignalColor,
+  WireTile,
+} from './types.ts';
 
 interface GameElements {
   root: HTMLElement;
   board: HTMLElement;
   moveCount: HTMLElement;
+  modeStatus: HTMLElement;
   sourceStatus: HTMLElement;
   receiverStatus: HTMLElement;
   liveStatus: HTMLElement;
@@ -22,8 +30,8 @@ interface GameElements {
   completionMoves: HTMLElement;
   restartButton: HTMLButtonElement;
   newButton: HTMLButtonElement;
-  sourcePort: HTMLElement;
-  receiverPort: HTMLElement;
+  ports: HTMLElement;
+  difficultyInputs: NodeListOf<HTMLInputElement>;
 }
 
 const directionKeys: Record<string, DirectionValue> = {
@@ -41,6 +49,11 @@ const directionKeys: Record<string, DirectionValue> = {
   A: Direction.West,
 };
 
+const colorNames: Record<SignalColor, string> = {
+  'signal-cyan': 'cyan',
+  'signal-amber': 'amber',
+};
+
 function requireElement<T extends HTMLElement>(root: ParentNode, selector: string): T {
   const element = root.querySelector<T>(selector);
   if (!element) {
@@ -54,6 +67,7 @@ function collectElements(root: HTMLElement): GameElements {
     root,
     board: requireElement(root, '[data-game-board]'),
     moveCount: requireElement(root, '[data-move-count]'),
+    modeStatus: requireElement(root, '[data-mode-status]'),
     sourceStatus: requireElement(root, '[data-source-status]'),
     receiverStatus: requireElement(root, '[data-receiver-status]'),
     liveStatus: requireElement(root, '[data-live-status]'),
@@ -61,15 +75,21 @@ function collectElements(root: HTMLElement): GameElements {
     completionMoves: requireElement(root, '[data-completion-moves]'),
     restartButton: requireElement(root, '[data-restart]'),
     newButton: requireElement(root, '[data-new-puzzle]'),
-    sourcePort: requireElement(root, '[data-source-port]'),
-    receiverPort: requireElement(root, '[data-receiver-port]'),
+    ports: requireElement(root, '[data-game-ports]'),
+    difficultyInputs: root.querySelectorAll<HTMLInputElement>('[data-difficulty]'),
   };
 }
 
-function createWireSegment(direction: DirectionValue): HTMLSpanElement {
+function createWireSegment(
+  direction: DirectionValue,
+  signalColor?: SignalColor,
+): HTMLSpanElement {
   const segment = document.createElement('span');
   segment.className = 'stack-tile__wire';
   segment.dataset.direction = directionName(direction);
+  if (signalColor) {
+    segment.dataset.signal = signalColor;
+  }
   segment.setAttribute('aria-hidden', 'true');
   return segment;
 }
@@ -79,34 +99,54 @@ function tileLabel(
   index: number,
   state: BoardState,
   movable: boolean,
+  size: number,
 ): string {
-  const position = `row ${rowOf(index) + 1}, column ${columnOf(index) + 1}`;
-  const signal = state.energisedTileIds.has(tile.id) ? 'energised' : 'inactive';
+  const position = `row ${rowOf(index, size) + 1}, column ${columnOf(index, size) + 1}`;
+  const activeSignals = state.energisedSignals.get(tile.id) ?? [];
+  const directionalSignals = state.directionalSignals.get(tile.id);
+  const signal =
+    activeSignals.length > 0
+      ? `${activeSignals.map((color) => colorNames[color]).join(' and ')} ${
+          activeSignals.length === 1 ? 'signal' : 'signals'
+        } energised`
+      : 'inactive';
+  const halves = directionalSignals
+    ? `, ${[...directionalSignals]
+        .map(
+          ([direction, color]) =>
+            `${directionName(direction)} half ${colorNames[color]}`,
+        )
+        .join(', ')}`
+    : '';
   const movement = movable ? 'available to slide' : 'not adjacent to the blank';
-  return `${wireName(tile.mask)} tile, ${position}, ${signal}, ${movement}`;
+  return `${wireName(tile.mask)} tile, ${position}, ${signal}${halves}, ${movement}`;
 }
 
 function createTileButton(
   tile: WireTile,
   index: number,
   state: BoardState,
+  size: number,
   onMove: (index: number) => void,
 ): HTMLButtonElement {
-  const movable =
-    !state.completed &&
-    neighbourIndex(state.blankIndex, Direction.North) === index ||
-    (!state.completed && neighbourIndex(state.blankIndex, Direction.East) === index) ||
-    (!state.completed && neighbourIndex(state.blankIndex, Direction.South) === index) ||
-    (!state.completed && neighbourIndex(state.blankIndex, Direction.West) === index);
-  const energised = state.energisedTileIds.has(tile.id);
+  const movable = !state.completed && neighbours(state.blankIndex, size).some(
+    (neighbour) => neighbour.index === index,
+  );
+  const activeSignals = state.energisedSignals.get(tile.id) ?? [];
+  const directionalSignals = state.directionalSignals.get(tile.id);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'stack-tile';
   button.dataset.tileId = tile.id;
   button.dataset.tileIndex = String(index);
-  button.dataset.energised = String(energised);
+  button.dataset.energised = String(activeSignals.length > 0);
+  if (activeSignals.length > 1) {
+    button.dataset.signal = 'mixed';
+  } else if (activeSignals[0]) {
+    button.dataset.signal = activeSignals[0];
+  }
   button.disabled = !movable;
-  button.setAttribute('aria-label', tileLabel(tile, index, state, movable));
+  button.setAttribute('aria-label', tileLabel(tile, index, state, movable, size));
 
   for (const direction of [
     Direction.North,
@@ -115,7 +155,7 @@ function createTileButton(
     Direction.West,
   ] as const) {
     if (hasDirection(tile.mask, direction)) {
-      button.append(createWireSegment(direction));
+      button.append(createWireSegment(direction, directionalSignals?.get(direction)));
     }
   }
 
@@ -127,21 +167,21 @@ function createTileButton(
   return button;
 }
 
-function createBlank(index: number): HTMLDivElement {
+function createBlank(index: number, size: number): HTMLDivElement {
   const blank = document.createElement('div');
   blank.className = 'stack-blank';
   blank.dataset.blankIndex = String(index);
   blank.setAttribute('role', 'img');
   blank.setAttribute(
     'aria-label',
-    `Blank cell, row ${rowOf(index) + 1}, column ${columnOf(index) + 1}`,
+    `Blank cell, row ${rowOf(index, size) + 1}, column ${columnOf(index, size) + 1}`,
   );
   return blank;
 }
 
-function positionPort(element: HTMLElement, port: BorderPort): void {
-  const rowPosition = ((rowOf(port.cellIndex) + 0.5) / 3) * 100;
-  const columnPosition = ((columnOf(port.cellIndex) + 0.5) / 3) * 100;
+function positionPort(element: HTMLElement, port: BorderPort, size: number): void {
+  const rowPosition = ((rowOf(port.cellIndex, size) + 0.5) / size) * 100;
+  const columnPosition = ((columnOf(port.cellIndex, size) + 0.5) / size) * 100;
   const direction = directionName(port.outwardDirection);
 
   element.dataset.direction = direction;
@@ -160,45 +200,91 @@ function positionPort(element: HTMLElement, port: BorderPort): void {
   }
 }
 
+function createPort(
+  kind: 'source' | 'receiver',
+  color: SignalColor,
+  powered: boolean,
+): HTMLDivElement {
+  const port = document.createElement('div');
+  port.className = `stack-port stack-port--${kind}`;
+  port.dataset.signal = color;
+  port.dataset.powered = String(powered);
+  port.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  label.textContent = kind === 'source' ? 'S' : 'R';
+  port.append(label);
+  return port;
+}
+
 function initialiseGame(root: HTMLElement): void {
   const elements = collectElements(root);
-  let puzzle: PuzzleDefinition = createPuzzle(createRuntimeSeed());
+  let difficulty: Difficulty = 'standard';
+  let puzzle: PuzzleDefinition = createPuzzle(createRuntimeSeed(), difficulty);
   let state = createBoardState(puzzle);
 
   const updateStatuses = (announcement?: string): void => {
+    const activeSignals = state.transmittingCircuits.filter(Boolean).length;
+    const poweredReceivers = state.poweredCircuits.filter(Boolean).length;
+    const circuitCount = puzzle.circuits.length;
+
     elements.moveCount.textContent = String(state.moveCount);
+    elements.modeStatus.textContent =
+      difficulty === 'hard' ? 'Hard, 5 by 5' : 'Standard, 3 by 3';
     elements.sourceStatus.textContent =
-      state.energisedTileIds.size > 0 ? 'Signal transmitting' : 'Signal interrupted';
-    elements.receiverStatus.textContent = state.receiverPowered
-      ? 'Receiver powered'
-      : 'Receiver waiting';
+      activeSignals === 0
+        ? 'Signals interrupted'
+        : `${activeSignals} of ${circuitCount} transmitting`;
+    elements.receiverStatus.textContent =
+      circuitCount === 1
+        ? state.completed
+          ? 'Receiver powered'
+          : 'Receiver waiting'
+        : state.completed
+          ? 'Both receivers powered'
+          : `${poweredReceivers} of ${circuitCount} powered`;
     elements.completion.hidden = !state.completed;
     elements.completionMoves.textContent = String(state.moveCount);
     elements.restartButton.disabled = state.moveCount === 0;
     elements.liveStatus.textContent =
       announcement ??
-      `Puzzle ready. ${state.energisedTileIds.size} ${
-        state.energisedTileIds.size === 1 ? 'tile is' : 'tiles are'
-      } energised.`;
+      `${difficulty === 'hard' ? 'Hard' : 'Standard'} puzzle ready. ${activeSignals} of ${circuitCount} signals are transmitting.`;
+  };
+
+  const renderPorts = (): void => {
+    elements.ports.replaceChildren();
+    puzzle.circuits.forEach((circuit, index) => {
+      const source = createPort('source', circuit.signalColor, true);
+      const receiver = createPort(
+        'receiver',
+        circuit.signalColor,
+        state.poweredCircuits[index] ?? false,
+      );
+      elements.ports.append(source, receiver);
+      positionPort(source, circuit.source, puzzle.size);
+      positionPort(receiver, circuit.receiver, puzzle.size);
+    });
   };
 
   const render = (focusIndex?: number, announcement?: string): void => {
+    elements.root.dataset.difficulty = difficulty;
+    elements.board.style.setProperty('--board-size', String(puzzle.size));
     elements.board.replaceChildren();
     elements.board.setAttribute(
       'aria-label',
-      `Stack Trace board. Blank at row ${rowOf(state.blankIndex) + 1}, column ${
-        columnOf(state.blankIndex) + 1
-      }.`,
+      `Stack Trace ${difficulty} board, ${puzzle.size} by ${puzzle.size}. Blank at row ${
+        rowOf(state.blankIndex, puzzle.size) + 1
+      }, column ${columnOf(state.blankIndex, puzzle.size) + 1}.`,
     );
 
     state.tiles.forEach((tile, index) => {
       elements.board.append(
-        tile ? createTileButton(tile, index, state, handleMove) : createBlank(index),
+        tile
+          ? createTileButton(tile, index, state, puzzle.size, handleMove)
+          : createBlank(index, puzzle.size),
       );
     });
 
-    positionPort(elements.sourcePort, puzzle.source);
-    positionPort(elements.receiverPort, puzzle.receiver);
+    renderPorts();
     updateStatuses(announcement);
 
     if (focusIndex !== undefined) {
@@ -217,14 +303,20 @@ function initialiseGame(root: HTMLElement): void {
     }
 
     state = nextState;
+    const poweredReceivers = state.poweredCircuits.filter(Boolean).length;
     const announcement = state.completed
-      ? `Connection complete in ${state.moveCount} ${
+      ? `All connections complete in ${state.moveCount} ${
           state.moveCount === 1 ? 'move' : 'moves'
-        }. Receiver powered.`
-      : `Move ${state.moveCount}. ${state.energisedTileIds.size} ${
-          state.energisedTileIds.size === 1 ? 'tile is' : 'tiles are'
-        } energised. Receiver waiting.`;
+        }.`
+      : `Move ${state.moveCount}. ${poweredReceivers} of ${puzzle.circuits.length} receivers powered.`;
     render(previousBlank, announcement);
+  };
+
+  const createNewPuzzle = (announcement: string): void => {
+    puzzle = createPuzzle(createRuntimeSeed(), difficulty);
+    state = createBoardState(puzzle);
+    render(undefined, announcement);
+    elements.board.focus();
   };
 
   elements.restartButton.addEventListener('click', () => {
@@ -234,10 +326,19 @@ function initialiseGame(root: HTMLElement): void {
   });
 
   elements.newButton.addEventListener('click', () => {
-    puzzle = createPuzzle(createRuntimeSeed());
-    state = createBoardState(puzzle);
-    render(undefined, 'New puzzle generated. Move count is zero.');
-    elements.board.focus();
+    createNewPuzzle('New puzzle generated. Move count is zero.');
+  });
+
+  elements.difficultyInputs.forEach((input) => {
+    input.addEventListener('change', () => {
+      if (!input.checked || (input.value !== 'standard' && input.value !== 'hard')) {
+        return;
+      }
+      difficulty = input.value;
+      createNewPuzzle(
+        `${difficulty === 'hard' ? 'Hard' : 'Standard'} mode selected. New puzzle generated.`,
+      );
+    });
   });
 
   elements.board.addEventListener('keydown', (event) => {
@@ -247,7 +348,7 @@ function initialiseGame(root: HTMLElement): void {
     }
 
     event.preventDefault();
-    const tileIndex = neighbourIndex(state.blankIndex, direction);
+    const tileIndex = neighbourIndex(state.blankIndex, direction, puzzle.size);
     if (tileIndex !== null) {
       handleMove(tileIndex);
     }

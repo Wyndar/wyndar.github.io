@@ -121,9 +121,9 @@ The browser suite verifies:
 - Verified identity, contact destinations, project names, roles, statuses, and public links
 - Both revised resume PDFs respond with the correct content type
 - Retired identity and contact placeholders do not appear in public pages
-- Stack Trace pointer and keyboard movement, restart, new-puzzle state, accessible status, and responsive layout
+- Stack Trace difficulty selection, pointer and keyboard movement, restart, new-puzzle state, accessible status, and responsive 3×3 and 5×5 layouts
 
-The rendering-independent Stack Trace suite additionally verifies direction masks, compatible wire edges, signal propagation, loop safety, legal movement, deterministic generation, solved-board validation, legal shuffling, and exact reverse-shuffle restoration.
+The rendering-independent Stack Trace suite additionally verifies direction masks, compatible wire edges, dual-color signal propagation, loop safety, legal movement, deterministic Standard and Hard generation, solved-board validation, legal shuffling, and exact reverse-shuffle restoration.
 
 Playwright starts `astro preview`, so `npm run test:e2e` expects an existing `dist/` build. Use `npm run test` for the complete local sequence.
 

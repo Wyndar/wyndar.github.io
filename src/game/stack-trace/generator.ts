@@ -6,7 +6,6 @@ import {
 } from './directions.ts';
 import {
   arrangementKey,
-  CELL_COUNT,
   directionBetween,
   findBlank,
   neighbours,
@@ -15,104 +14,115 @@ import {
 } from './board.ts';
 import { createSeededRandom, type RandomSource } from './random.ts';
 import { solveSignal } from './signal.ts';
-import type { BorderPort, PuzzleDefinition, WireTile } from './types.ts';
+import type {
+  BorderPort,
+  Difficulty,
+  PuzzleDefinition,
+  SignalCircuit,
+  SignalColor,
+  WireTile,
+} from './types.ts';
 
 interface EndpointPair {
   source: BorderPort;
   receiver: BorderPort;
 }
 
-const PORTS: BorderPort[] = [
-  ...[0, 1, 2].map((column) => ({
-    cellIndex: column,
-    outwardDirection: Direction.North,
-  })),
-  ...[0, 1, 2].map((row) => ({
-    cellIndex: row * 3 + 2,
-    outwardDirection: Direction.East,
-  })),
-  ...[0, 1, 2].map((column) => ({
-    cellIndex: 6 + column,
-    outwardDirection: Direction.South,
-  })),
-  ...[0, 1, 2].map((row) => ({
-    cellIndex: row * 3,
-    outwardDirection: Direction.West,
-  })),
-];
+const SIGNAL_COLORS: SignalColor[] = ['signal-cyan', 'signal-amber'];
 
-function isCorner(index: number): boolean {
-  return [0, 2, 6, 8].includes(index);
+function portsForSize(size: number): BorderPort[] {
+  return [
+    ...Array.from({ length: size }, (_, column) => ({
+      cellIndex: column,
+      outwardDirection: Direction.North,
+    })),
+    ...Array.from({ length: size }, (_, row) => ({
+      cellIndex: row * size + size - 1,
+      outwardDirection: Direction.East,
+    })),
+    ...Array.from({ length: size }, (_, column) => ({
+      cellIndex: size * (size - 1) + column,
+      outwardDirection: Direction.South,
+    })),
+    ...Array.from({ length: size }, (_, row) => ({
+      cellIndex: row * size,
+      outwardDirection: Direction.West,
+    })),
+  ];
 }
 
-function chooseEndpoints(random: RandomSource): EndpointPair {
-  const candidates = PORTS.flatMap((source) =>
-    PORTS.flatMap((receiver) => {
+function chooseEndpoints(
+  random: RandomSource,
+  size: number,
+  blockedCells: Set<number>,
+): EndpointPair | null {
+  const candidates = portsForSize(size).flatMap((source) =>
+    portsForSize(size).flatMap((receiver) => {
       const sameCell = source.cellIndex === receiver.cellIndex;
       const sameEdge = source.outwardDirection === receiver.outwardDirection;
-      const rowDistance = Math.abs(rowOf(source.cellIndex) - rowOf(receiver.cellIndex));
-      const columnDistance = Math.abs(columnOf(source.cellIndex) - columnOf(receiver.cellIndex));
-      const extremelyShort = rowDistance + columnDistance < 2;
+      const rowDistance = Math.abs(
+        rowOf(source.cellIndex, size) - rowOf(receiver.cellIndex, size),
+      );
+      const columnDistance = Math.abs(
+        columnOf(source.cellIndex, size) - columnOf(receiver.cellIndex, size),
+      );
 
       if (
         sameCell ||
         sameEdge ||
-        extremelyShort ||
-        (isCorner(source.cellIndex) && source.cellIndex === receiver.cellIndex)
+        rowDistance + columnDistance < Math.max(2, size - 2) ||
+        blockedCells.has(source.cellIndex) ||
+        blockedCells.has(receiver.cellIndex)
       ) {
         return [];
       }
-
       return [{ source, receiver }];
     }),
   );
 
-  return random.pick(candidates);
+  return candidates.length > 0 ? random.pick(candidates) : null;
 }
 
-function pathHasTurn(path: number[]): boolean {
-  if (path.length < 3) {
-    return false;
-  }
-
-  for (let index = 1; index < path.length - 1; index += 1) {
-    if (
-      directionBetween(path[index - 1] as number, path[index] as number) !==
-      directionBetween(path[index] as number, path[index + 1] as number)
-    ) {
-      return true;
-    }
-  }
-  return false;
+function pathHasTurn(path: number[], size: number): boolean {
+  return path.slice(1, -1).some(
+    (cell, index) =>
+      directionBetween(path[index] as number, cell, size) !==
+      directionBetween(cell, path[index + 2] as number, size),
+  );
 }
 
 export function generatePath(
   source: BorderPort,
   receiver: BorderPort,
   random: RandomSource,
+  size = 3,
+  blockedCells = new Set<number>(),
 ): number[] | null {
-  const targetLengths = random.shuffle([4, 5, 6]);
+  const lengths =
+    size === 3 ? [4, 5, 6] : [7, 8, 9, 10, 11];
+  const targetLengths = random.shuffle(lengths);
 
   for (const targetLength of targetLengths) {
     const path = [source.cellIndex];
-    const visited = new Set(path);
+    const visited = new Set([...blockedCells, source.cellIndex]);
 
     const search = (currentIndex: number): boolean => {
       if (path.length === targetLength) {
-        return currentIndex === receiver.cellIndex && pathHasTurn(path);
+        return currentIndex === receiver.cellIndex && pathHasTurn(path, size);
       }
       if (currentIndex === receiver.cellIndex) {
         return false;
       }
 
       const remainingMoves = targetLength - path.length;
-      const rowDistance = Math.abs(rowOf(currentIndex) - rowOf(receiver.cellIndex));
-      const columnDistance = Math.abs(columnOf(currentIndex) - columnOf(receiver.cellIndex));
-      if (rowDistance + columnDistance > remainingMoves) {
+      const distance =
+        Math.abs(rowOf(currentIndex, size) - rowOf(receiver.cellIndex, size)) +
+        Math.abs(columnOf(currentIndex, size) - columnOf(receiver.cellIndex, size));
+      if (distance > remainingMoves) {
         return false;
       }
 
-      for (const next of random.shuffle(neighbours(currentIndex))) {
+      for (const next of random.shuffle(neighbours(currentIndex, size))) {
         if (visited.has(next.index)) {
           continue;
         }
@@ -131,7 +141,6 @@ export function generatePath(
       return [...path];
     }
   }
-
   return null;
 }
 
@@ -140,16 +149,17 @@ function pathMask(
   index: number,
   source: BorderPort,
   receiver: BorderPort,
+  size: number,
 ): WireMask {
   const cellIndex = path[index] as number;
   const firstDirection =
     index === 0
       ? source.outwardDirection
-      : directionBetween(cellIndex, path[index - 1] as number);
+      : directionBetween(cellIndex, path[index - 1] as number, size);
   const secondDirection =
     index === path.length - 1
       ? receiver.outwardDirection
-      : directionBetween(cellIndex, path[index + 1] as number);
+      : directionBetween(cellIndex, path[index + 1] as number, size);
   const mask = firstDirection | secondDirection;
 
   if (!SupportedWireMasks.includes(mask as WireMask)) {
@@ -159,43 +169,45 @@ function pathMask(
 }
 
 function createSolvedTiles(
-  path: number[],
-  source: BorderPort,
-  receiver: BorderPort,
+  circuits: SignalCircuit[],
+  size: number,
   random: RandomSource,
 ): Array<WireTile | null> {
-  const pathSet = new Set(path);
-  const availableBlankCells = Array.from({ length: CELL_COUNT }, (_, index) => index).filter(
-    (index) => !pathSet.has(index),
+  const pathCells = new Set(circuits.flatMap((circuit) => circuit.solutionPath));
+  const cellCount = size * size;
+  const blankIndex = random.pick(
+    Array.from({ length: cellCount }, (_, index) => index).filter(
+      (index) => !pathCells.has(index),
+    ),
   );
-  const blankIndex = random.pick(availableBlankCells);
-  const pathMasks = path.map((_, index) => pathMask(path, index, source, receiver));
   let nextId = 1;
 
-  return Array.from({ length: CELL_COUNT }, (_, index) => {
-    if (index === blankIndex) {
+  return Array.from({ length: cellCount }, (_, cellIndex) => {
+    if (cellIndex === blankIndex) {
       return null;
     }
 
-    const pathIndex = path.indexOf(index);
+    const circuit = circuits.find(({ solutionPath }) => solutionPath.includes(cellIndex));
+    const pathIndex = circuit?.solutionPath.indexOf(cellIndex) ?? -1;
     const mask =
-      pathIndex >= 0
-        ? (pathMasks[pathIndex] as WireMask)
-        : random.next() < 0.7
-          ? random.pick(pathMasks)
-          : random.pick(SupportedWireMasks);
+      circuit && pathIndex >= 0
+        ? pathMask(
+            circuit.solutionPath,
+            pathIndex,
+            circuit.source,
+            circuit.receiver,
+            size,
+          )
+        : random.pick(SupportedWireMasks);
 
     return { id: `wire-${nextId++}`, mask };
   });
 }
 
-function legalTileIndices(blankIndex: number): number[] {
-  return neighbours(blankIndex).map(({ index }) => index);
-}
-
 function applyShuffleMove(
   tiles: Array<WireTile | null>,
   tileIndex: number,
+  _size = Math.sqrt(tiles.length),
 ): Array<WireTile | null> {
   const blankIndex = findBlank(tiles);
   const nextTiles = [...tiles];
@@ -206,50 +218,80 @@ function applyShuffleMove(
   return nextTiles;
 }
 
+function allCircuitsPowered(
+  tiles: Array<WireTile | null>,
+  circuits: SignalCircuit[],
+  size: number,
+): boolean {
+  return circuits.every((circuit) =>
+    solveSignal(
+      tiles,
+      circuit.source,
+      circuit.receiver,
+      size,
+    ).receiverPowered,
+  );
+}
+
+function noCircuitsPowered(
+  tiles: Array<WireTile | null>,
+  circuits: SignalCircuit[],
+  size: number,
+): boolean {
+  return circuits.every(
+    (circuit) =>
+      !solveSignal(
+        tiles,
+        circuit.source,
+        circuit.receiver,
+        size,
+      ).receiverPowered,
+  );
+}
+
 function isOneMoveFromSolved(
   tiles: Array<WireTile | null>,
-  source: BorderPort,
-  receiver: BorderPort,
+  circuits: SignalCircuit[],
+  size: number,
 ): boolean {
   const blankIndex = findBlank(tiles);
-  return legalTileIndices(blankIndex).some((tileIndex) =>
-    solveSignal(applyShuffleMove(tiles, tileIndex), source, receiver).receiverPowered,
+  return neighbours(blankIndex, size).some(({ index }) =>
+    allCircuitsPowered(applyShuffleMove(tiles, index, size), circuits, size),
   );
 }
 
 function shuffleSolvedBoard(
   solvedTiles: Array<WireTile | null>,
-  source: BorderPort,
-  receiver: BorderPort,
+  circuits: SignalCircuit[],
+  size: number,
   random: RandomSource,
 ): { tiles: Array<WireTile | null>; moves: number[] } | null {
-  for (let attempt = 0; attempt < 80; attempt += 1) {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
     let tiles = [...solvedTiles];
     let previousBlank: number | null = null;
     const moves: number[] = [];
     const seen = new Set([arrangementKey(tiles)]);
-    const moveTarget = 20 + random.integer(11);
+    const moveTarget = size === 3 ? 20 + random.integer(11) : 65 + random.integer(31);
 
     for (let move = 0; move < moveTarget; move += 1) {
       const blankIndex = findBlank(tiles);
-      const candidates = legalTileIndices(blankIndex).filter(
-        (tileIndex) => tileIndex !== previousBlank,
+      const candidates = neighbours(blankIndex, size)
+        .map(({ index }) => index)
+        .filter((tileIndex) => tileIndex !== previousBlank);
+      const unseen = candidates.filter((tileIndex) =>
+        !seen.has(arrangementKey(applyShuffleMove(tiles, tileIndex, size))),
       );
-      const unseen = candidates.filter((tileIndex) => {
-        const candidate = applyShuffleMove(tiles, tileIndex);
-        return !seen.has(arrangementKey(candidate));
-      });
       const tileIndex = random.pick(unseen.length > 0 ? unseen : candidates);
 
       moves.push(blankIndex);
       previousBlank = blankIndex;
-      tiles = applyShuffleMove(tiles, tileIndex);
+      tiles = applyShuffleMove(tiles, tileIndex, size);
       seen.add(arrangementKey(tiles));
     }
 
     if (
-      !solveSignal(tiles, source, receiver).receiverPowered &&
-      !isOneMoveFromSolved(tiles, source, receiver)
+      noCircuitsPowered(tiles, circuits, size) &&
+      !isOneMoveFromSolved(tiles, circuits, size)
     ) {
       return { tiles, moves };
     }
@@ -260,48 +302,75 @@ function shuffleSolvedBoard(
 export function reverseShuffle(
   initialTiles: Array<WireTile | null>,
   shuffleMoves: number[],
+  size = Math.sqrt(initialTiles.length),
 ): Array<WireTile | null> {
   let tiles = [...initialTiles];
   for (const previousBlankIndex of [...shuffleMoves].reverse()) {
-    tiles = applyShuffleMove(tiles, previousBlankIndex);
+    tiles = applyShuffleMove(tiles, previousBlankIndex, size);
   }
   return tiles;
 }
 
-export function createPuzzle(seed: number): PuzzleDefinition {
+export function createPuzzle(
+  seed: number,
+  difficulty: Difficulty = 'standard',
+): PuzzleDefinition {
   const random = createSeededRandom(seed);
+  const size = difficulty === 'hard' ? 5 : 3;
+  const circuitCount = difficulty === 'hard' ? 2 : 1;
 
-  for (let attempt = 0; attempt < 160; attempt += 1) {
-    const { source, receiver } = chooseEndpoints(random);
-    const solutionPath = generatePath(source, receiver, random);
-    if (!solutionPath) {
+  for (let attempt = 0; attempt < 300; attempt += 1) {
+    const blockedCells = new Set<number>();
+    const circuits: SignalCircuit[] = [];
+
+    for (let circuitIndex = 0; circuitIndex < circuitCount; circuitIndex += 1) {
+      const endpoints = chooseEndpoints(random, size, blockedCells);
+      if (!endpoints) {
+        break;
+      }
+      const solutionPath = generatePath(
+        endpoints.source,
+        endpoints.receiver,
+        random,
+        size,
+        blockedCells,
+      );
+      if (!solutionPath) {
+        break;
+      }
+      solutionPath.forEach((cell) => blockedCells.add(cell));
+      circuits.push({
+        ...endpoints,
+        signalColor: SIGNAL_COLORS[circuitIndex] as SignalColor,
+        solutionPath,
+      });
+    }
+
+    if (circuits.length !== circuitCount) {
       continue;
     }
 
-    const solvedTiles = createSolvedTiles(solutionPath, source, receiver, random);
-    if (!solveSignal(solvedTiles, source, receiver).receiverPowered) {
+    const solvedTiles = createSolvedTiles(circuits, size, random);
+    if (!allCircuitsPowered(solvedTiles, circuits, size)) {
       continue;
     }
-
-    const shuffled = shuffleSolvedBoard(solvedTiles, source, receiver, random);
+    const shuffled = shuffleSolvedBoard(solvedTiles, circuits, size, random);
     if (!shuffled) {
       continue;
     }
 
     return {
-      size: 3,
+      difficulty,
+      size,
       seed,
-      source,
-      receiver,
-      signalColor: 'signal-cyan',
+      circuits,
       solvedTiles,
       initialTiles: shuffled.tiles,
-      solutionPath,
       shuffleMoves: shuffled.moves,
     };
   }
 
-  throw new Error('Unable to generate a valid Stack Trace puzzle.');
+  throw new Error(`Unable to generate a valid ${difficulty} Stack Trace puzzle.`);
 }
 
 export function isSupportedMask(mask: DirectionValue): mask is WireMask {
