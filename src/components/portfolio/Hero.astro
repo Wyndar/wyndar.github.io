@@ -11,6 +11,10 @@ import { socialLinks } from '../../data/social-links';
       <p class="eyebrow">{site.publicName}</p>
       <h1 id="hero-title">{site.role}</h1>
       <p class="hero__statement">{site.description}</p>
+      <p class="hero__availability">
+        <span class="hero__availability-dot" aria-hidden="true"></span>
+        {site.availability} &middot; {site.location} ({site.timezone})
+      </p>
       <div class="hero__actions">
         <a class="button button--primary" href="#selected-work">View Selected Work</a>
         <a class="button button--secondary" href="/resume/">View Résumé</a>
@@ -92,6 +96,25 @@ import { socialLinks } from '../../data/social-links';
     font-size: var(--text-body-lg);
     line-height: 1.55;
     color: var(--text-secondary);
+  }
+
+  .hero__availability {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--text-secondary);
+    font-family: 'Geist Mono Variable', 'Geist Mono', monospace;
+    font-size: var(--text-meta);
+    line-height: 1.4;
+  }
+
+  .hero__availability-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-subtle);
   }
 
   .hero__actions {
