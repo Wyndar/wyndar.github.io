@@ -8,7 +8,7 @@ export const education = {
     citation:
       'Olisa, B. A., and Folaranmi, A. B. (2025). “GeoCalculator, an Application Software for the Determination of Volume of Shale and Formation Water Resistivity from SP Logs.” Scientific Research Journal, 13(4), 1-18.',
     doi: '10.31364/SCIRJ/v13.i04.2025.P04251017',
-    href: 'https://doi.org/10.31364/SCIRJ/v13.i04.2025.P04251017',
+    href: 'https://www.scirj.org/apr-2025-paper.php?rp=P04251017',
   },
   computationalWork: {
     title: 'GeoCalculator',

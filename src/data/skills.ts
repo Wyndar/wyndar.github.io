@@ -33,6 +33,7 @@ export const skillGroups = [
     title: 'Tools and application development',
     capabilities: [
       'TypeScript and JavaScript',
+      'React',
       'Python',
       'C++',
       'HTML and CSS',
@@ -86,7 +87,7 @@ export const resumeSkillGroups = [
   },
   {
     title: 'Web development',
-    capabilities: ['WordPress', 'Elementor'],
+    capabilities: ['React', 'WordPress', 'Elementor'],
   },
   {
     title: 'Infrastructure',
